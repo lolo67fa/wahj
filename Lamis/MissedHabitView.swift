@@ -79,6 +79,13 @@ struct MissedHabitView: View {
                 }
                 .disabled(!canUseSaver)
                 .opacity(canUseSaver ? 1 : 0.5)
+                // Why the button can't be used (once per calendar month)
+                if !canUseSaver {
+                    Text("استخدمت فرصة هذا الشهر، وترجع لك أول الشهر الجاي.")
+                        .font(.footnote)
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
                 ActionButton(title: String(localized: "إبدأ سلسلة جديدة"), icon: nil, isPrimary: false) {
                     onRestart()
                     dismiss()

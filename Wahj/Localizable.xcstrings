@@ -1371,7 +1371,14 @@
 
     },
     "تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change Light or Dark appearance anytime in Settings."
+          }
+        }
+      }
     },
     "تقدم اليوم: %lld من %lld نقطة. النجمة %lld: %lld من ١٠٠ نقطة" : {
       "localizations" : {
@@ -2663,6 +2670,16 @@
     },
     "يوميًا" : {
 
+    },
+    "استخدمت فرصة هذا الشهر، وترجع لك أول الشهر الجاي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have used this month's chance. It comes back at the start of next month."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
