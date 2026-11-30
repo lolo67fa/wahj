@@ -20,6 +20,8 @@
 
 import Foundation
 import SwiftData
+import CoreData
+import os
 
 // MARK: - Models
 
@@ -169,6 +171,7 @@ final class PersonalStore {
                                         cloudKitDatabase: .private(cloudContainerID))
         if let container = try? ModelContainer(for: schema, configurations: synced) {
             isSyncing = true
+            watchCloudEvents()
             return container
         }
         let local = ModelConfiguration("WahjPersonal", schema: schema, cloudKitDatabase: .none)
@@ -177,6 +180,39 @@ final class PersonalStore {
 
     // Whether the store opened with iCloud sync.
     private(set) static var isSyncing = false
+
+    // The last iCloud sync events (setup, import, export), for diagnostics and Settings.
+    private(set) static var lastExport: (date: Date, succeeded: Bool)?
+    private(set) static var lastImport: (date: Date, succeeded: Bool)?
+    private static let cloudLog = Logger(subsystem: "com.Lamis-AlJabli.wahj", category: "icloud-sync")
+    private static var eventObserver: NSObjectProtocol?
+
+    // SwiftData syncs through NSPersistentCloudKitContainer, which reports each setup,
+    // import and export. Logged with types, results and error codes only (never data).
+    private static func watchCloudEvents() {
+        eventObserver = NotificationCenter.default.addObserver(
+            forName: NSPersistentCloudKitContainer.eventChangedNotification, object: nil, queue: .main
+        ) { note in
+            guard let event = note.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
+                    as? NSPersistentCloudKitContainer.Event, event.endDate != nil else { return }
+            let kind: String
+            switch event.type {
+            case .setup: kind = "setup"
+            case .import: kind = "import"
+            case .export: kind = "export"
+            @unknown default: kind = "other"
+            }
+            let error = (event.error as NSError?).map { " error \($0.domain) \($0.code)" } ?? ""
+            cloudLog.notice("iCloud \(kind, privacy: .public): \(event.succeeded ? "ok" : "failed", privacy: .public)\(error, privacy: .public)")
+            #if DEBUG
+            print("[iCloud] \(kind): \(event.succeeded ? "ok" : "failed")\(error)")
+            #endif
+            MainActor.assumeIsolated {
+                if event.type == .export { lastExport = (event.endDate ?? .now, event.succeeded) }
+                if event.type == .import { lastImport = (event.endDate ?? .now, event.succeeded) }
+            }
+        }
+    }
 
     init?(owner: String) {
         guard let container = Self.container else { return nil }
