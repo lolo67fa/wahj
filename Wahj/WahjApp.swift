@@ -50,16 +50,25 @@ struct WahjApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                // تغيير اللغة يحدّث التطبيق كله: النصوص والاتجاه (يمين/يسار). The screens
+                // are redrawn in the new language with a soft cross-fade; the open tab and
+                // Settings are kept (SceneStorage), and the user's data isn't touched.
+                ContentView()
+                    .environment(\.locale, language.locale)
+                    .environment(\.layoutDirection, language.layoutDirection)
+                    .id(language)
+                    .transition(.opacity)
+            }
+            .animation(.easeInOut(duration: 0.3), value: language)
+            // Purple / Navy: every color follows this trait and re-resolves in place, like
+            // Light/Dark (Lamis/ColorThemeTrait.swift), so nothing is rebuilt.
+            .environment(\.wahjColorTheme, colorTheme)
+            .animation(.easeInOut(duration: 0.35), value: colorTheme)
                 .environment(habitStore)
                 .environment(journeyService)
                 .environment(inviteInbox)
                 .preferredColorScheme(appearance.colorScheme)
-                // تغيير اللغة يحدّث التطبيق كله فورًا: النصوص والاتجاه (يمين/يسار)
-                .environment(\.locale, language.locale)
-                .environment(\.layoutDirection, language.layoutDirection)
-                // Changing the language or the color theme redraws every screen with it.
-                .id("\(language.rawValue)-\(colorTheme.rawValue)")
                 .onChange(of: language) { _, newValue in
                     newValue.activate()
                 }

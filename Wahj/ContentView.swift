@@ -98,16 +98,21 @@ struct ContentView: View {
                 Spacer()
                     .frame(height: 50)
 
+                // Fixed heights: Arabic and English text have different heights,
+                // so the star above stays in the same place in both languages.
                 Text("وهج")
                     .font(.system(size: 40, weight: .bold))
                     .foregroundStyle(
                         AppTheme.text
                     )
+                    .frame(height: 52)
 
                 Text("عاداتك اليومية تضوي نجمتك، نجمة بعد نجمة")
                     .font(.system(size: 14))
                     .foregroundStyle(secondaryText)
                     .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .frame(height: 40, alignment: .top)
                     .padding(.top, 12)
 
                 VStack(spacing: 14) {
@@ -122,11 +127,8 @@ struct ContentView: View {
                         AppIdentity.continueWithoutAccount()
                     } label: {
                         Text("المتابعة بدون حساب")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(AppTheme.text)
-                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(GlassCapsuleButtonStyle())
                 }
                 .padding(.top, 48)
 
@@ -135,6 +137,7 @@ struct ContentView: View {
                 Text("بالمتابعة توافق على الشروط والخصوصية")
                     .font(.system(size: 11))
                     .foregroundStyle(secondaryText)
+                    .frame(height: 16)
                     .padding(.bottom, 30)
             }
             .padding(.horizontal, 24)
@@ -159,7 +162,9 @@ struct ContentView: View {
     // كبسولة صغيرة بألوان وهج: العربية | English
     private var languagePicker: some View {
         HStack(spacing: 4) {
-            ForEach(AppLanguage.allCases) { option in
+            // Same order in both languages (English left, العربية right); switching only
+            // moves the selection, never the options.
+            ForEach([AppLanguage.english, AppLanguage.arabic]) { option in
                 Button {
                     guard option != language else { return }
                     AppLanguage.select(option)
@@ -178,6 +183,8 @@ struct ContentView: View {
         .padding(4)
         .background(AppTheme.surface.opacity(0.8), in: Capsule())
         .overlay(Capsule().stroke(AppTheme.border, lineWidth: 1))
+        .environment(\.layoutDirection, .leftToRight)
+        .animation(.easeInOut(duration: 0.2), value: language)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("اللغة")
     }

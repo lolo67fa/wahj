@@ -6,6 +6,9 @@ struct HabitCard: View {
     var habit: Habit
     var onLog: () -> Void
     var onToggleFavorite: () -> Void
+    // The ⋯ menu (shown when both are given): Edit, and Delete (which asks first).
+    var onEdit: (() -> Void)? = nil
+    var onDelete: (() -> Void)? = nil
 
     private var isDone: Bool { habit.isDoneToday || habit.isFinished }
     private var ringProgress: Double { habit.isFinished ? 1 : habit.todayProgress }
@@ -48,6 +51,20 @@ struct HabitCard: View {
                     .shadow(color: habit.isFavorite ? Theme.starLit.opacity(0.55) : .clear, radius: 6)
             }
             .accessibilityLabel(habit.isFavorite ? String(localized: "إزالة من المفضلة") : String(localized: "إضافة إلى المفضلة"))
+
+            if let onEdit, let onDelete {
+                Menu {
+                    Button("تعديل", systemImage: "pencil", action: onEdit)
+                    Button("حذف", systemImage: "trash", role: .destructive, action: onDelete)
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .frame(width: 32, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel("خيارات العادة")
+            }
         }
         .padding(14)
         .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))

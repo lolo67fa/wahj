@@ -213,8 +213,9 @@ private struct AppearanceCard: View {
     }
 
     // The drawing always shows the mode it stands for (not the current mode), in the current color theme.
-    private var darkPalette: PreviewPalette { PreviewPalette.dark(ColorTheme.current) }
-    private var lightPalette: PreviewPalette { PreviewPalette.light(ColorTheme.current) }
+    @Environment(\.wahjColorTheme) private var colorTheme
+    private var darkPalette: PreviewPalette { PreviewPalette.dark(colorTheme) }
+    private var lightPalette: PreviewPalette { PreviewPalette.light(colorTheme) }
 
     var body: some View {
         Button(action: action) {

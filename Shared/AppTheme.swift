@@ -55,11 +55,11 @@ enum AppTheme {
 
     // MARK: On the night-sky cards (constellation cards stay deep in both modes)
 
-    static var onSky: Color { ColorTheme.current == .navy ? rgb(243, 247, 255) : rgb(255, 244, 253) }
-    static var onSkySecondary: Color { ColorTheme.current == .navy ? rgb(195, 209, 236) : rgb(227, 200, 234) }
-    static var onSkyAccent: Color { ColorTheme.current == .navy ? rgb(169, 196, 245) : rgb(242, 179, 230) }
+    static var onSky: Color { themed(purple: (255, 244, 253), navy: (243, 247, 255)) }
+    static var onSkySecondary: Color { themed(purple: (227, 200, 234), navy: (195, 209, 236)) }
+    static var onSkyAccent: Color { themed(purple: (242, 179, 230), navy: (169, 196, 245)) }
     /// Text on an onSkyAccent badge (e.g. "مختارة").
-    static var onSkyAccentText: Color { ColorTheme.current == .navy ? rgb(13, 21, 38) : rgb(51, 32, 63) }
+    static var onSkyAccentText: Color { themed(purple: (51, 32, 63), navy: (13, 21, 38)) }
 
     // MARK: Light and states
 
@@ -72,8 +72,11 @@ enum AppTheme {
     /// Success uses the gold light.
     static var success: Color { gold }
 
-    private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
-        Color(red: red / 255, green: green / 255, blue: blue / 255)
+    private static func themed(purple: (Double, Double, Double), navy: (Double, Double, Double)) -> Color {
+        func ui(_ c: (Double, Double, Double)) -> UIColor {
+            UIColor(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255, alpha: 1)
+        }
+        return ColorTheme.dynamicColor(purple: ui(purple), navy: ui(navy))
     }
 }
 

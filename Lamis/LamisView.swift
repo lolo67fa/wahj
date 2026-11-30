@@ -113,7 +113,9 @@ struct LamisView: View {
     private func card(for habit: Habit) -> some View {
         HabitCard(habit: habit,
                   onLog: { store.logOnce(habit) },
-                  onToggleFavorite: { store.toggleFavorite(habit) })
+                  onToggleFavorite: { store.toggleFavorite(habit) },
+                  onEdit: { editingHabit = habit },
+                  onDelete: { deletingHabit = habit })
             // Tap a card to edit it; long-press for more options.
             .contentShape(RoundedRectangle(cornerRadius: 24))
             .onTapGesture { editingHabit = habit }

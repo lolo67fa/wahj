@@ -4067,6 +4067,16 @@
           }
         }
       }
+    },
+    "خيارات العادة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit options"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

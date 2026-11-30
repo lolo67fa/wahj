@@ -23,7 +23,7 @@ enum Theme {
 // Navy is a night-sky alternative (Color Sets "Navy…"). Each has light and dark values,
 // so Appearance (light / dark / device) works with both. Saved with
 // @AppStorage("colorTheme") on the device and synced in the iCloud profile.
-enum ColorTheme: String, CaseIterable {
+enum ColorTheme: String, CaseIterable, Sendable {
     case purple, navy
 
     static let storageKey = "colorTheme"
@@ -32,12 +32,13 @@ enum ColorTheme: String, CaseIterable {
         UserDefaults.standard.string(forKey: storageKey).flatMap(ColorTheme.init(rawValue:)) ?? .purple
     }
 
-    // The Color Set for a role ("Bg", "Pink", …) in the current theme.
+    // The Color Set for a role ("Bg", "Pink", …): a dynamic color that follows the theme
+    // set at the root of the app (Lamis/ColorThemeTrait.swift), like light/dark.
     static func color(_ role: String) -> Color {
-        Color(current.assetPrefix + role)
+        dynamicColor(role)
     }
 
-    var assetPrefix: String {
+    nonisolated var assetPrefix: String {
         switch self {
         case .purple: "Theme"
         case .navy: "Navy"
