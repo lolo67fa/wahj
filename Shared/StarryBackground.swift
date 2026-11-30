@@ -34,6 +34,8 @@ struct StarryBackground: View {
                 .foregroundStyle(Theme.decorDot)
                 .offset(x: 40, y: 684)
         }
+        // نجمة شهاب صغيرة تمر بين فترة وفترة (Lamis/ShootingStar.swift)
+        .overlay { ShootingStar() }
         .ignoresSafeArea()
     }
 }

@@ -135,6 +135,8 @@ struct SpaceBackground: View {
             }
             .clipped()
         }
+        // نجمة شهاب صغيرة تمر بين فترة وفترة (Lamis/ShootingStar.swift)
+        .overlay { ShootingStar() }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
