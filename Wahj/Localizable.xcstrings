@@ -325,7 +325,14 @@
       }
     },
     "iCloud غير متصل في هذا الجهاز: عاداتك محفوظة عليه، وتتزامن لما تسجّل دخولك إلى iCloud من الإعدادات." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud isn't connected on this device: your habits are saved here and will sync once you sign in to iCloud in Settings."
+          }
+        }
+      }
     },
     "name@example.com" : {
       "extractionState" : "stale",
@@ -1032,7 +1039,14 @@
 
     },
     "المتابعة بدون حساب" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without an account"
+          }
+        }
+      }
     },
     "المجموعة %@، %@ من ١٠٠ نقطة" : {
       "localizations" : {
@@ -1194,7 +1208,14 @@
 
     },
     "تتزامن عاداتك مع أجهزتك عن طريق iCloud." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits sync across your devices through iCloud."
+          }
+        }
+      }
     },
     "تخطي" : {
 
@@ -1213,7 +1234,14 @@
       }
     },
     "تسجيل الخروج من وهج؟" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out of Wahj?"
+          }
+        }
+      }
     },
     "تسجيل الخروج؟" : {
       "extractionState" : "stale",
@@ -1690,7 +1718,14 @@
       }
     },
     "سجّل دخولك بـ Apple" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple"
+          }
+        }
+      }
     },
     "سجّل دخولك بالإيميل وكلمة المرور" : {
       "extractionState" : "stale",
@@ -1833,7 +1868,14 @@
       }
     },
     "عاداتك على هذا الجهاز تنتقل لحسابك" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits on this device move to your account"
+          }
+        }
+      }
     },
     "عاداتك محفوظة على هذا الجهاز. سجّل دخولك إلى iCloud من إعدادات الجوال لتتزامن مع أجهزتك." : {
       "extractionState" : "stale",
@@ -1858,10 +1900,24 @@
       }
     },
     "عاداتك ونقاطك تبقى محفوظة في حسابك" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits and points stay saved in your account"
+          }
+        }
+      }
     },
     "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Apple ID. The iCloud account on your iPhone isn't affected."
+          }
+        }
+      }
     },
     "عاداتك ونقاطك تبقى محفوظة، وترجع لما تسجّل دخولك مرة ثانية." : {
       "extractionState" : "stale",
@@ -2583,6 +2639,16 @@
     },
     "يوميًا" : {
 
+    },
+    "سهيل" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suhail"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

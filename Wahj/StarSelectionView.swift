@@ -3,7 +3,8 @@ import SwiftUI
 enum StarProgress {
     static var names: [String] { [
         String(localized: "الدب الأصغر"), String(localized: "الدب الأكبر"), String(localized: "ذات الكرسي"),
-        String(localized: "الجبار"), String(localized: "العقرب"), String(localized: "التنين")
+        String(localized: "الجبار"), String(localized: "العقرب"), String(localized: "التنين"),
+        String(localized: "سهيل")
     ] }
 
     static let pointsPerStar = HabitProgress.pointsPerConstellation
@@ -34,7 +35,7 @@ struct StarSelectionView: View {
     private let pink = AppTheme.accent
 
     private var validSelection: Bool {
-        (0..<6).contains(selectedStar)
+        (0..<HabitProgress.constellationCount).contains(selectedStar)
             && store.isConstellationUnlocked(selectedStar)
     }
 
@@ -61,7 +62,7 @@ struct StarSelectionView: View {
                             spacing: 14
                         ) {
                             ForEach(
-                                (0..<6).filter { $0 != featuredIndex },
+                                (0..<HabitProgress.constellationCount).filter { $0 != featuredIndex },
                                 id: \.self
                             ) { index in
                                 card(index, featured: false)
@@ -425,7 +426,7 @@ struct ConstellationDrawing: View {
                 (0.72, 0.59)
             ]
 
-        default: // التنين
+        case 5: // التنين
             coordinates = [
                 (0.79, 0.11), (0.94, 0.15),
                 (0.90, 0.34), (0.76, 0.32),
@@ -433,6 +434,13 @@ struct ConstellationDrawing: View {
                 (0.30, 0.29), (0.16, 0.45),
                 (0.23, 0.66), (0.43, 0.82),
                 (0.65, 0.86)
+            ]
+
+        default: // سهيل: ألمع نجم في الجؤجؤ (القاعدة) يتقدم خط السفينة
+            coordinates = [
+                (0.12, 0.62), (0.31, 0.48),
+                (0.49, 0.58), (0.66, 0.40),
+                (0.83, 0.52), (0.92, 0.28)
             ]
         }
 

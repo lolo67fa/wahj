@@ -331,12 +331,12 @@ struct MySkyView: View {
         }
     }
 
-    // Fixed spots around the edge of the sky for the other five constellations.
+    // Fixed spots around the edge of the sky for the other constellations.
     private func backgroundSlots(in size: CGSize) -> [SkySlot] {
         let spots: [CGPoint] = [
             CGPoint(x: 0.16, y: 0.10), CGPoint(x: 0.84, y: 0.09),
             CGPoint(x: 0.12, y: 0.90), CGPoint(x: 0.88, y: 0.91),
-            CGPoint(x: 0.50, y: 0.95)
+            CGPoint(x: 0.50, y: 0.95), CGPoint(x: 0.90, y: 0.52)
         ]
         let others = (0..<HabitProgress.constellationCount).filter { $0 != index }
         return zip(others, spots).map { i, spot in
