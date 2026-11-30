@@ -2,9 +2,8 @@
 //  AccountMenu.swift
 //  Wahj
 //
-//  Settings entry on the home page, and Settings → الحساب: the name (editable)
-//  and the iCloud account the data belongs to. Wahj has no separate sign-in:
-//  the account is the iCloud account on the iPhone (see AppIdentity).
+//  Settings entry on the home page, and Settings → الحساب: the name (editable),
+//  signing out of Wahj (Sign in with Apple, see AppIdentity) and the iCloud sync status.
 //
 
 import SwiftUI
@@ -26,11 +25,13 @@ struct SettingsButton: View {
     }
 }
 
-// The account section in Settings: the name and the iCloud account status.
+// The account section in Settings: the name, sign out (or sign in with Apple) and iCloud sync.
 struct AccountSection: View {
     @AppStorage("displayName") private var displayName = ""
 
     @State private var iCloudConnected = true
+    @State private var isConfirmingSignOut = false
+    private var signedInWithApple: Bool { AppIdentity.isSignedInWithApple }
     // Changing the name: only the name changes; the account and its progress stay the same.
     @State private var isEditingName = false
     @State private var newName = ""
@@ -64,29 +65,45 @@ struct AccountSection: View {
 
             Divider().overlay(Theme.border)
 
-            // The account is the iCloud account on this iPhone (see AppIdentity); there's
-            // no separate Wahj sign-in, so switching accounts happens in iPhone Settings.
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: iCloudConnected ? "checkmark.icloud" : "icloud.slash")
-                    .foregroundStyle(Theme.pink)
-                    .frame(width: 32, height: 32)
-                    .background(Theme.pink.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(iCloudConnected ? String(localized: "متصل بحساب iCloud") : String(localized: "غير متصل بـ iCloud"))
-                        .foregroundStyle(Theme.text)
-                    Text(iCloudConnected
-                         ? String(localized: "عاداتك ونقاطك تتزامن مع أجهزتك. لتبديل الحساب، غيّر حساب iCloud من إعدادات الجوال.")
-                         : String(localized: "عاداتك محفوظة على هذا الجهاز. سجّل دخولك إلى iCloud من إعدادات الجوال لتتزامن مع أجهزتك."))
-                        .font(.caption)
-                        .foregroundStyle(AppTheme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+            // The Wahj account (Sign in with Apple) and the way out of it. Signing out ends
+            // only the Wahj session: the data stays in the account and iCloud stays signed in.
+            Button {
+                if signedInWithApple { isConfirmingSignOut = true } else { AppIdentity.signOut() }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: signedInWithApple ? "rectangle.portrait.and.arrow.right" : "apple.logo")
+                        .foregroundStyle(signedInWithApple ? AppTheme.error : Theme.pink)
+                        .frame(width: 32, height: 32)
+                        .background((signedInWithApple ? AppTheme.error : Theme.pink).opacity(0.15),
+                                    in: RoundedRectangle(cornerRadius: 10))
+                    Text(signedInWithApple ? String(localized: "تسجيل الخروج") : String(localized: "سجّل دخولك بـ Apple"))
+                        .foregroundStyle(signedInWithApple ? AppTheme.error : Theme.text)
+                    Spacer()
                 }
-                Spacer(minLength: 0)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
             }
-            .padding(.vertical, 10)
-            .accessibilityElement(children: .combine)
+            .buttonStyle(.plain)
+            .accessibilityHint(signedInWithApple ? String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك")
+                                                 : String(localized: "عاداتك على هذا الجهاز تنتقل لحسابك"))
+
+            // Where the data syncs (the iPhone's iCloud account).
+            Text(iCloudConnected
+                 ? String(localized: "تتزامن عاداتك مع أجهزتك عن طريق iCloud.")
+                 : String(localized: "iCloud غير متصل في هذا الجهاز: عاداتك محفوظة عليه، وتتزامن لما تسجّل دخولك إلى iCloud من الإعدادات."))
+                .font(.caption)
+                .foregroundStyle(AppTheme.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 6)
         }
-        .task { iCloudConnected = await AppIdentity.currentOwner() != AppIdentity.localOwner }
+        .task { iCloudConnected = await AppIdentity.iCloudRecordName() != nil }
+        .confirmationDialog("تسجيل الخروج من وهج؟", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+            Button("تسجيل الخروج", role: .destructive) { AppIdentity.signOut() }
+            Button("إلغاء", role: .cancel) {}
+        } message: {
+            Text("عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر.")
+        }
         .alert("تغيير الاسم", isPresented: $isEditingName) {
             TextField("اسمك", text: $newName)
                 .textInputAutocapitalization(.words)

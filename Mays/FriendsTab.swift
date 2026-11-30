@@ -97,7 +97,7 @@ final class InviteItem: NSObject, UIActivityItemSource {
         عادتنا: \(invite.habitTitle)
         رمز الدعوة: \(InviteCode.formatted(invite.code))
         """)
-        self.init(text: text, url: InviteCode.webLink(for: invite.code))
+        self.init(text: text, url: InviteCode.appLink(for: invite.code))
     }
 
     func activityViewControllerPlaceholderItem(_ vc: UIActivityViewController) -> Any {

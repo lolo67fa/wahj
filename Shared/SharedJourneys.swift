@@ -48,8 +48,8 @@ enum InviteCode {
     nonisolated private static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
     nonisolated static let length = 20                 // 20 × 5 bits = 100 random bits
     static let lifetime: TimeInterval = 7 * 24 * 60 * 60
-    // The invite page (Firebase Hosting). It only shows the code and an "open the app" button.
-    static let webBase = "https://wahj-ad44b.web.app/i/"
+    // The old invite page's address; links shared before are still recognized.
+    static let legacyWebHost = "wahj-ad44b.web.app"
 
     static func make() -> String {
         var bytes = [UInt8](repeating: 0, count: length)
@@ -75,16 +75,15 @@ enum InviteCode {
         }.joined(separator: "-")
     }
 
-    static func webLink(for code: String) -> URL { URL(string: webBase + code)! }
     static func appLink(for code: String) -> URL { URL(string: "wahj://invite/\(code)")! }
 
-    // wahj://invite/CODE  or  https://wahj-ad44b.web.app/i/CODE
+    // wahj://invite/CODE (or an older https://wahj-ad44b.web.app/i/CODE link)
     static func from(url: URL) -> String? {
         let parts = url.pathComponents.filter { $0 != "/" }
         if url.scheme == "wahj", url.host == "invite" {
             return parts.first.flatMap(normalize)
         }
-        if url.scheme == "https", url.host == "wahj-ad44b.web.app" || url.host == "wahj-ad44b.firebaseapp.com",
+        if url.scheme == "https", url.host == legacyWebHost || url.host == "wahj-ad44b.firebaseapp.com",
            parts.count == 2, parts[0] == "i" {
             return normalize(parts[1])
         }
@@ -294,7 +293,6 @@ final class JourneyService {
         let generation = generation
         Task {
             await subscribeToFriendsChanges()
-            await importLegacyJourneys()
             guard generation == self.generation else { return }
             refresh()
         }
@@ -698,9 +696,7 @@ final class JourneyService {
             guard let parsed = Self.invite(from: record, code: code) else { return .invalid }
             invite = parsed
         } catch let error as CKError where error.code == .unknownItem {
-            // An invite made before Friends moved to iCloud.
-            guard let legacy = await LegacyJourneyImport.invite(code: code) else { return .invalid }
-            invite = legacy
+            return .invalid
         }
         if invite.revoked { return .revoked }
         if invite.isExpired { return .expired }
@@ -973,38 +969,6 @@ final class JourneyService {
         } catch {
             journeyTrace("subscribe failed: \(Self.describe(error))")
         }
-    }
-
-    // MARK: Journeys from before iCloud
-
-    // Copies the user's journeys from the old Firebase storage into their own iCloud zones,
-    // with the same journey id, so members who update find each other again. Each member
-    // brings their own history. Nothing is deleted from Firebase.
-    private func importLegacyJourneys() async {
-        guard let me = accountID, let legacy = await LegacyJourneyImport.myJourneys() else { return }
-        let doneKey = "journeys.imported.\(me).\(legacy.firebaseUID)"
-        guard !UserDefaults.standard.bool(forKey: doneKey) else { return }
-        let existing = Set(((try? await privateDB.allRecordZones()) ?? []).compactMap {
-            JourneyRecords.journeyID(fromZone: $0.zoneID.zoneName)
-        })
-        var allCopied = true
-        for item in legacy.journeys where !existing.contains(item.journey.id) {
-            let member = JourneyMember(id: me, displayName: item.member.displayName, role: item.member.role,
-                                       streak: item.member.streak, active: true, joinedAt: item.member.joinedAt)
-            var journey = item.journey
-            if item.member.role == "owner" { journey.createdBy = me }
-            do {
-                try await writeOwnZone(journeyId: journey.id, records:
-                    [journeyRecord(journey), memberRecord(journey.id, fields: Self.fields(of: member))]
-                    + item.days.map { completionRecord(journey.id, day: $0) },
-                    title: journey.habitTitle)
-                journeyTrace("imported journey \(journey.id) with \(item.days.count) days")
-            } catch {
-                allCopied = false
-                journeyTrace("import journey failed: \(Self.describe(error))")
-            }
-        }
-        if allCopied { UserDefaults.standard.set(true, forKey: doneKey) }
     }
 
     // MARK: Parsing

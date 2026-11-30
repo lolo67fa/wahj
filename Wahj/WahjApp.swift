@@ -1,6 +1,5 @@
 import SwiftUI
 import UIKit
-import FirebaseCore
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
@@ -8,7 +7,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions:
             [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
-        FirebaseApp.configure()
         // Lets iCloud wake the app (silently) when friends' progress or encouragement changes.
         application.registerForRemoteNotifications()
         return true
@@ -36,7 +34,7 @@ struct WahjApp: App {
 
     // مصدر بيانات واحد للعادات تستخدمه كل الصفحات.
     @State private var habitStore = HabitStore()
-    // الرحلات المشتركة مع الأصدقاء (Firestore) والدعوات اللي وصلت.
+    // الرحلات المشتركة مع الأصدقاء (iCloud) والدعوات اللي وصلت.
     @State private var journeyService = JourneyService()
     @State private var inviteInbox = InviteInbox()
     // فاتح / داكن / حسب الجهاز — من صفحة المظهر في البداية أو الإعدادات.
@@ -65,7 +63,7 @@ struct WahjApp: App {
                 .onChange(of: language) { _, newValue in
                     newValue.activate()
                 }
-                // wahj://invite/CODE أو https://wahj-ad44b.web.app/i/CODE
+                // wahj://invite/CODE (والروابط القديمة https://wahj-ad44b.web.app/i/CODE)
                 // تنحفظ الدعوة وتفتح بعد تسجيل الدخول والتهيئة.
                 .onOpenURL { url in
                     if let code = InviteCode.from(url: url) { inviteInbox.receive(code) }

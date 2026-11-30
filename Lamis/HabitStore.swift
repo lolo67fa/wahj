@@ -34,7 +34,7 @@ struct Habit: Identifiable, Codable, Hashable {
     var baselineCompletedDays: Int?
     // Example habits for previews only, never part of a real account.
     var isDemo: Bool?
-    // The friends journey (Firestore id) this habit is shared in, if any.
+    // The friends journey (CloudKit journey id) this habit is shared in, if any.
     var sharedJourneyID: String?
 
     var isFavorite: Bool { favorite ?? false }
@@ -58,8 +58,8 @@ extension Habit: ProgressTrackable {
 }
 
 // Holds all habits and the completion log for the signed-in account and saves
-// them to that account's own UserDefaults (on this device only; nothing is
-// synced to Firebase). Points, unlocked constellations and streaks are always
+// them in SwiftData (synced through the user's private iCloud database; the old
+// per-account UserDefaults is still written for rollback). Points, unlocked constellations and streaks are always
 // recomputed from the log, so undoing a completion can't leave stale points.
 @Observable
 final class HabitStore {
@@ -71,7 +71,7 @@ final class HabitStore {
     @ObservationIgnored private var includeDemo = false
     @ObservationIgnored private var defaults: UserDefaults = .standard
 
-    // Firebase UID of the account whose data is loaded (nil when signed out).
+    // The account whose data is loaded ("apple-…" or "local", see AppIdentity; nil when signed out).
     private(set) var accountID: String?
     private(set) var log = HabitLog()
 
@@ -137,7 +137,7 @@ final class HabitStore {
 
     // MARK: - Accounts
 
-    // Each Firebase account keeps its data in its own UserDefaults suite.
+    // Each account keeps its data in its own UserDefaults suite.
     // One shared instance per account, so settings written by sync are seen by @AppStorage right away.
     @MainActor private static var defaultsCache: [String: UserDefaults] = [:]
     @MainActor static func accountDefaults(for accountID: String) -> UserDefaults {
@@ -182,7 +182,7 @@ final class HabitStore {
         observeCloudChanges()
     }
 
-    // Opens `owner`'s data. The first time, it adopts `previous` (a Firebase account or
+    // Opens `owner`'s data. The first time, it adopts `previous` (data from before Sign in with Apple, or
     // the "local" data on this device): that account is imported (with its backup) and its
     // records and settings move to `owner`. The previous account's old storage is kept.
     func activate(owner: String, adoptingFrom previous: String?) {

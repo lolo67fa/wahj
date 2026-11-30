@@ -1,7 +1,5 @@
 import SwiftUI
-import FirebaseAuth
 import AuthenticationServices
-import CryptoKit
 import CloudKit
 
 struct ContentView: View {
@@ -9,20 +7,17 @@ struct ContentView: View {
     // لغة وهج: تنختار من أول شاشة (عربي افتراضيًا)
     @AppStorage(AppLanguage.storageKey, store: .standard) private var language = AppLanguage.arabic
 
-    // nonce لكل محاولة دخول بـ Apple (Firebase يتأكد منه)
-    @State private var appleNonce = ""
-    @State private var appleSigningIn = false
     @State private var appleError: String?
 
-    @State private var showLogin = false
     @State private var signedIn = false
     @State private var checkingSession = true
 
-    // Who the data belongs to: the device's iCloud account (or "local" without iCloud).
-    // There's no password sign-in anymore; see Shared/Persistence/AppIdentity.swift.
+    // Whose data is open: the Apple ID signed in with Sign in with Apple ("apple-…"),
+    // or "local" when using Wahj without an account. See Shared/Persistence/AppIdentity.swift.
     @State private var accountID: String?
-    // Set once the user taps the welcome button (device level).
-    @AppStorage("hasStartedWahj", store: .standard) private var hasStarted = false
+    // The Wahj session on this device (set by signing in, cleared by signing out in Settings).
+    @AppStorage(AppIdentity.appleUserKey, store: .standard) private var appleUserID = ""
+    @AppStorage(AppIdentity.withoutAccountKey, store: .standard) private var withoutAccount = false
     @Environment(HabitStore.self) private var habitStore
     @Environment(JourneyService.self) private var journeyService
 
@@ -45,25 +40,41 @@ struct ContentView: View {
             }
         }
         .task { await openIdentity() }
-        // Signing into another iCloud account on the device switches to that person's data.
+        // Signing in or out (here or in Settings) opens the right account's data.
+        .onChange(of: appleUserID) { Task { await openIdentity() } }
+        .onChange(of: withoutAccount) { Task { await openIdentity() } }
+        // Another iCloud account on the device: Friends follow it (the Wahj account doesn't change).
         .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
             Task { await openIdentity() }
+        }
+        // The user stopped using Sign in with Apple for Wahj (iPhone Settings): end the session.
+        .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
+            AppIdentity.signOut()
         }
     }
 
     private func openIdentity() async {
-        let owner = await AppIdentity.currentOwner()
-        guard owner != accountID else { checkingSession = false; return }
-        habitStore.activate(owner: owner, adoptingFrom: AppIdentity.previousOwner(for: owner))
-        // Friends use the same iCloud account (nil without iCloud: Friends asks to sign in to iCloud).
-        journeyService.activate(account: AppIdentity.iCloudRecordName(of: owner), store: habitStore)
-        accountID = owner
-        // Existing users (data or a previous sign-in) skip the welcome screen.
-        if Auth.auth().currentUser != nil || !habitStore.habits.isEmpty
-            || HabitStore.accountDefaults(for: owner).bool(forKey: "hasCompletedOnboarding") {
-            hasStarted = true
+        let owner = await AppIdentity.signedInOwner()
+        guard let owner else {
+            // Signed out: nothing of the account stays in memory; its data stays saved.
+            if accountID != nil {
+                journeyService.activate(account: nil, store: habitStore)
+                habitStore.activate(account: nil)
+                accountID = nil
+            }
+            signedIn = false
+            checkingSession = false
+            return
         }
-        signedIn = hasStarted
+        if owner != accountID {
+            let legacy = await AppIdentity.legacyOwner(for: owner)
+            habitStore.activate(owner: owner, adoptingFrom: legacy)
+            if owner.hasPrefix("apple-") { AppIdentity.markLegacyAdopted() }
+            accountID = owner
+        }
+        // Friends use the device's iCloud account (nil without iCloud: Friends asks to sign in to iCloud).
+        journeyService.activate(account: await AppIdentity.iCloudRecordName(), store: habitStore)
+        signedIn = true
         checkingSession = false
     }
 
@@ -98,37 +109,25 @@ struct ContentView: View {
                     .padding(.top, 12)
 
                 VStack(spacing: 14) {
-                    // زر Apple الأصلي بدون تعديل على شكله، حسب إرشادات Apple.
-                    // مخفي لين يتفعّل حساب Apple Developer (شوف AppleSignIn.isEnabled).
-                    if AppleSignIn.isEnabled {
-                        SignInWithAppleButton(.signIn) { request in
-                            appleNonce = AppleSignIn.randomNonce()
-                            request.requestedScopes = [.fullName, .email]
-                            request.nonce = AppleSignIn.sha256(appleNonce)
-                        } onCompletion: { result in
-                            signInWithApple(result)
-                        }
-                        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                        .frame(width: 280, height: 60)
-                        .clipShape(Capsule())
-                        .disabled(appleSigningIn)
-                        .overlay {
-                            if appleSigningIn { ProgressView() }
-                        }
+                    // زر Apple الأصلي بدون تعديل على شكله، حسب إرشادات Apple:
+                    // أسود على الخلفية الفاتحة، وأبيض على الداكنة.
+                    SignInWithAppleButton(.signIn) { request in
+                        request.requestedScopes = [.fullName]
+                    } onCompletion: { result in
+                        signInWithApple(result)
                     }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(width: 280, height: 60)
+                    .clipShape(Capsule())
 
+                    // بدون حساب: العادات تنحفظ على هذا الجهاز فقط
                     Button {
-                        // No password sign-in: the data belongs to the device's iCloud account.
-                        hasStarted = true
-                        signedIn = true
+                        AppIdentity.continueWithoutAccount()
                     } label: {
-                        Text("ابدأ")
-                            .font(.system(size: 18, weight: .bold))
-                            .foregroundStyle(
-                                AppTheme.background
-                            )
-                            .frame(width: 280, height: 60)
-                            .background(AppTheme.accent, in: Capsule())
+                        Text("المتابعة بدون حساب")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(AppTheme.text)
+                            .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
                 }
@@ -186,371 +185,27 @@ struct ContentView: View {
         .accessibilityLabel("اللغة")
     }
 
-    // يحوّل بيانات Apple لحساب Firebase، فتبقى العادات والأصدقاء على نفس النظام
-    // (نفس هوية Apple ترجع لنفس الحساب، ما ينسوى حساب ثاني).
+    // Sign in with Apple: Apple's stable user identifier for this Apple ID becomes the
+    // Wahj account. Apple shares the name only the first time; it fills an empty name.
     private func signInWithApple(_ result: Result<ASAuthorization, Error>) {
         switch result {
         case .failure(let error):
             // إذا المستخدم قفل النافذة بنفسه ما نعرض خطأ
             if (error as? ASAuthorizationError)?.code == .canceled { return }
-            AuthErrorDiagnostics.log(error, operation: "appleAuthorization")
             appleError = String(localized: "صار خطأ مع Apple، نحاول مرة ثانية؟")
 
         case .success(let authorization):
-            guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential,
-                  let tokenData = apple.identityToken,
-                  let idToken = String(data: tokenData, encoding: .utf8) else {
+            guard let apple = authorization.credential as? ASAuthorizationAppleIDCredential else {
                 appleError = String(localized: "صار خطأ مع Apple، نحاول مرة ثانية؟")
                 return
             }
-            let credential = OAuthProvider.appleCredential(
-                withIDToken: idToken,
-                rawNonce: appleNonce,
-                fullName: apple.fullName
-            )
-            appleSigningIn = true
-            Task { @MainActor in
-                defer { appleSigningIn = false }
-                do {
-                    let auth = try await Auth.auth().signIn(with: credential)
-                    // Apple يرسل الاسم أول مرة بس، فنحفظه في الحساب
-                    if auth.user.displayName?.isEmpty ?? true,
-                       let name = apple.fullName?.givenName, !name.isEmpty {
-                        let change = auth.user.createProfileChangeRequest()
-                        change.displayName = name
-                        try? await change.commitChanges()
-                    }
-                } catch {
-                    AuthErrorDiagnostics.log(error, operation: "appleSignIn")
-                    appleError = String(localized: "صار خطأ في الدخول، نحاول مرة ثانية؟")
-                }
+            let owner = AppIdentity.owner(forAppleUser: apple.user)
+            let defaults = HabitStore.accountDefaults(for: owner)
+            if let name = apple.fullName?.givenName, !name.isEmpty,
+               (defaults.string(forKey: "displayName") ?? "").isEmpty {
+                defaults.set(name, forKey: "displayName")
             }
-        }
-    }
-}
-
-// أدوات nonce لـ Sign in with Apple مع Firebase
-enum AppleSignIn {
-    // مقفول لين يتأكد اشتراك Apple Developer: Sign in with Apple يحتاج
-    // Capability في الحساب المدفوع، وتفعيل مزوّد Apple في Firebase.
-    static let isEnabled = false
-
-    static func randomNonce(length: Int = 32) -> String {
-        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
-        var generator = SystemRandomNumberGenerator()
-        return String((0..<length).map { _ in
-            charset[Int.random(in: 0..<charset.count, using: &generator)]
-        })
-    }
-
-    static func sha256(_ input: String) -> String {
-        SHA256.hash(data: Data(input.utf8)).map { String(format: "%02x", $0) }.joined()
-    }
-}
-
-private struct EmailLoginView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var email = ""
-    @State private var password = ""
-    @State private var confirmPassword = ""
-    @State private var creatingAccount = false
-    @State private var isLoading = false
-    @State private var message = ""
-    @State private var showMessage = false
-
-    private let pink = AppTheme.accent
-
-    private var cleanEmail: String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                SpaceBackground()
-
-                ScrollView {
-                    VStack(spacing: 20) {
-                        AnimatedStar(
-                            imageName: "starCharacter",
-                            size: 100
-                        )
-                        .padding(.top, 30)
-
-                        Text(
-                            creatingAccount
-                            ? String(localized: "ابدأ رحلتك معنا")
-                            : String(localized: "نورت من جديد")
-                        )
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(AppTheme.text)
-
-                        Text(
-                            creatingAccount
-                            ? String(localized: "أنشئ حسابك بالإيميل وكلمة المرور")
-                            : String(localized: "سجّل دخولك بالإيميل وكلمة المرور")
-                        )
-                        .font(.system(size: 14))
-                        .foregroundStyle(pink.opacity(0.85))
-
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("البريد الإلكتروني")
-
-                            TextField(
-                                "name@example.com",
-                                text: $email
-                            )
-                            .keyboardType(.emailAddress)
-                            .textContentType(.username)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .padding(16)
-                            .background(
-                                AppTheme.field,
-                                in: RoundedRectangle(cornerRadius: 16)
-                            )
-                            .environment(
-                                \.layoutDirection,
-                                .leftToRight
-                            )
-
-                            Text("كلمة المرور")
-                                .padding(.top, 8)
-
-                            SecureField(
-                                String(localized: "كلمة المرور"),
-                                text: $password
-                            )
-                            .textContentType(
-                                creatingAccount
-                                ? .newPassword
-                                : .password
-                            )
-                            .padding(16)
-                            .background(
-                                AppTheme.field,
-                                in: RoundedRectangle(cornerRadius: 16)
-                            )
-
-                            if creatingAccount {
-                                Text("تأكيد كلمة المرور")
-                                    .padding(.top, 8)
-
-                                SecureField(
-                                    String(localized: "أعد كتابة كلمة المرور"),
-                                    text: $confirmPassword
-                                )
-                                .textContentType(.newPassword)
-                                .padding(16)
-                                .background(
-                                    AppTheme.field,
-                                    in: RoundedRectangle(cornerRadius: 16)
-                                )
-                            }
-                        }
-                        .font(.system(size: 15))
-                        .foregroundStyle(AppTheme.text)
-                        .disabled(isLoading)
-
-                        if !creatingAccount {
-                            Button("نسيت كلمة المرور؟") {
-                                resetPassword()
-                            }
-                            .foregroundStyle(pink)
-                            .frame(
-                                maxWidth: .infinity,
-                                alignment: .trailing
-                            )
-                            .disabled(isLoading)
-                        }
-
-                        Button {
-                            authenticate()
-                        } label: {
-                            Group {
-                                if isLoading {
-                                    ProgressView()
-                                        .tint(
-                                            AppTheme.onAccent
-                                        )
-                                } else {
-                                    Text(
-                                        creatingAccount
-                                        ? String(localized: "إنشاء حساب")
-                                        : String(localized: "تسجيل الدخول")
-                                    )
-                                    .fontWeight(.bold)
-                                }
-                            }
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 56)
-                            .foregroundStyle(
-                                AppTheme.onAccent
-                            )
-                            .background(pink, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .disabled(
-                            isLoading ||
-                            cleanEmail.isEmpty ||
-                            password.isEmpty ||
-                            (
-                                creatingAccount &&
-                                confirmPassword.isEmpty
-                            )
-                        )
-                        .opacity(
-                            cleanEmail.isEmpty || password.isEmpty
-                            ? 0.6
-                            : 1
-                        )
-
-                        Button {
-                            creatingAccount.toggle()
-                            password = ""
-                            confirmPassword = ""
-                        } label: {
-                            Text(
-                                creatingAccount
-                                ? String(localized: "عندك حساب؟ سجّل دخولك")
-                                : String(localized: "ما عندك حساب؟ أنشئ حسابًا")
-                            )
-                            .foregroundStyle(pink)
-                        }
-                        .disabled(isLoading)
-                    }
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 32)
-                }
-                .scrollDismissesKeyboard(.interactively)
-            }
-            .navigationTitle(
-                creatingAccount ? String(localized: "إنشاء حساب") : String(localized: "تسجيل الدخول")
-            )
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("إغلاق") {
-                        dismiss()
-                    }
-                    .foregroundStyle(pink)
-                    .disabled(isLoading)
-                }
-            }
-        }
-        .environment(\.layoutDirection, appLayoutDirection)
-        .interactiveDismissDisabled(isLoading)
-        .alert("تنبيه", isPresented: $showMessage) {
-            Button("تمام", role: .cancel) {}
-        } message: {
-            Text(message)
-        }
-    }
-
-    private func authenticate() {
-        if creatingAccount {
-            guard password == confirmPassword else {
-                displayMessage(String(localized: "كلمتا المرور غير متطابقتين."))
-                return
-            }
-
-            guard password.count >= 6 else {
-                displayMessage(String(localized: "اكتب كلمة مرور من ٦ أحرف على الأقل."))
-                return
-            }
-        }
-
-        isLoading = true
-
-        Task { @MainActor in
-            defer { isLoading = false }
-
-            do {
-                if creatingAccount {
-                    _ = try await Auth.auth().createUser(
-                        withEmail: cleanEmail,
-                        password: password
-                    )
-                } else {
-                    _ = try await Auth.auth().signIn(
-                        withEmail: cleanEmail,
-                        password: password
-                    )
-                }
-
-                password = ""
-                confirmPassword = ""
-                dismiss()
-            } catch {
-                AuthErrorDiagnostics.log(error, operation: creatingAccount ? "createUser" : "signIn")
-                displayMessage(authenticationMessage(for: error))
-            }
-        }
-    }
-
-    private func resetPassword() {
-        guard !cleanEmail.isEmpty else {
-            displayMessage(String(localized: "اكتب بريدك الإلكتروني أولًا."))
-            return
-        }
-
-        isLoading = true
-
-        Task { @MainActor in
-            defer { isLoading = false }
-
-            do {
-                try await Auth.auth().sendPasswordReset(
-                    withEmail: cleanEmail
-                )
-
-                displayMessage(
-                    String(localized: "إذا كان البريد مرتبطًا بحساب، بتوصلك رسالة لاستعادة كلمة المرور. شيّك البريد غير المرغوب أيضًا.")
-                )
-            } catch {
-                AuthErrorDiagnostics.log(error, operation: "sendPasswordReset")
-                displayMessage(authenticationMessage(for: error))
-            }
-        }
-    }
-
-    private func displayMessage(_ text: String) {
-        message = text
-        showMessage = true
-    }
-
-    private func authenticationMessage(for error: Error) -> String {
-        switch (error as NSError).code {
-        case AuthErrorCode.invalidEmail.rawValue:
-            return String(localized: "صيغة البريد الإلكتروني غير صحيحة.")
-
-        case AuthErrorCode.emailAlreadyInUse.rawValue:
-            return String(localized: "البريد مسجّل من قبل. اختر تسجيل الدخول.")
-
-        case AuthErrorCode.weakPassword.rawValue:
-            return String(localized: "كلمة المرور ضعيفة. اختر كلمة أطول وأقوى.")
-
-        case AuthErrorCode.wrongPassword.rawValue,
-             AuthErrorCode.userNotFound.rawValue,
-             AuthErrorCode.invalidCredential.rawValue:
-            return String(localized: "تعذّر الدخول. تأكد من البريد وكلمة المرور.")
-
-        case AuthErrorCode.networkError.rawValue:
-            return String(localized: "تأكد من اتصال الإنترنت وحاول مرة ثانية.")
-
-        case AuthErrorCode.operationNotAllowed.rawValue:
-            return String(localized: "فعّل Email/Password من إعدادات Authentication في Firebase.")
-
-        case AuthErrorCode.tooManyRequests.rawValue:
-            return String(localized: "المحاولات كثيرة. انتظر قليلًا وحاول مرة ثانية.")
-
-        case AuthErrorCode.userDisabled.rawValue:
-            return String(localized: "هذا الحساب موقوف. تواصل مع مسؤول التطبيق.")
-
-        default:
-            return error.localizedDescription
+            AppIdentity.signIn(appleUserID: apple.user)
         }
     }
 }

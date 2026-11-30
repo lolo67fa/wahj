@@ -2,46 +2,114 @@
 //  AppIdentity.swift
 //  Shared
 //
-//  Who the device's personal data belongs to: the iCloud account signed into the
-//  device (so it syncs to that person's other devices), or "local" when there is no
-//  iCloud account (Wahj still works fully on the device).
+//  Who the app's personal data belongs to.
 //
-//  Transition from Firebase accounts: the first time an identity is used on a device,
-//  the data of the Firebase account that was signed in here (or the only account on the
-//  device) is adopted into it. Backups are written first and the old data is kept.
-//  FirebaseAuth is only read here to find that previous account; it's removed in phase 6.
+//  The Wahj account is the user's Apple ID through Sign in with Apple. Apple gives the
+//  app a stable user identifier for each Apple ID (the same on all of the user's
+//  devices), and the data is kept under "apple-<identifier>". Signing out of Wahj only
+//  ends the Wahj session: the data stays on the device and in the user's iCloud under
+//  that identifier, and comes back when the same Apple ID signs in again. Another Apple
+//  ID signing in gets its own, separate data. Signing out of Wahj never signs the user
+//  out of iCloud.
+//
+//  Without signing in, Wahj can be used on the device only ("local").
+//
+//  Data stored on the device before Sign in with Apple (the iCloud-based identity
+//  "icloud-<recordName>", "local", or an old Firebase account) is adopted once, by the
+//  first Apple ID that signs in on this device. Backups are written first; the old data
+//  is kept.
+//
+//  Personal data syncs through the iPhone's iCloud account (private CloudKit database),
+//  and Friends use the iCloud identity (CloudKit sharing needs it), see iCloudRecordName().
 //
 
 import Foundation
 import CloudKit
-import FirebaseAuth
+import AuthenticationServices
 
 @MainActor
 enum AppIdentity {
     static let localOwner = "local"
 
-    // The owner key for this device's data right now.
-    static func currentOwner() async -> String {
+    // Device-level session, read by ContentView with @AppStorage.
+    static let appleUserKey = "signedInAppleUserID"
+    static let withoutAccountKey = "usesWahjWithoutAccount"
+    private static let adoptedKey = "legacyDataAdopted"
+
+    static func owner(forAppleUser id: String) -> String { "apple-" + id }
+
+    // The owner whose data to open now, or nil when signed out (welcome screen).
+    // A saved Apple sign-in is checked with Apple: revoked (the user stopped using
+    // Sign in with Apple for Wahj in Settings) or not found ends the session. When
+    // Apple can't answer (offline) the session stays.
+    static func signedInOwner() async -> String? {
+        if let id = UserDefaults.standard.string(forKey: appleUserKey) {
+            let state = try? await ASAuthorizationAppleIDProvider().credentialState(forUserID: id)
+            if state == .revoked || state == .notFound {
+                signOut()
+                return nil
+            }
+            return owner(forAppleUser: id)
+        }
+        return UserDefaults.standard.bool(forKey: withoutAccountKey) ? localOwner : nil
+    }
+
+    static func signIn(appleUserID id: String) {
+        UserDefaults.standard.set(false, forKey: withoutAccountKey)
+        UserDefaults.standard.set(id, forKey: appleUserKey)
+    }
+
+    static func continueWithoutAccount() {
+        UserDefaults.standard.set(true, forKey: withoutAccountKey)
+    }
+
+    // Ends the Wahj session only. Nothing is deleted; iCloud stays signed in.
+    static func signOut() {
+        UserDefaults.standard.removeObject(forKey: appleUserKey)
+        UserDefaults.standard.set(false, forKey: withoutAccountKey)
+    }
+
+    static var isSignedInWithApple: Bool {
+        UserDefaults.standard.string(forKey: appleUserKey) != nil
+    }
+
+    // The iCloud account on the device, for CloudKit (Friends). Right after the device
+    // starts, iCloud can answer "not determined yet"; that's retried for a few seconds
+    // instead of being treated as "no iCloud".
+    static func iCloudRecordName() async -> String? {
         let container = CKContainer(identifier: PersonalStore.cloudContainerID)
-        guard (try? await container.accountStatus()) == .available,
-              let recordID = try? await container.userRecordID() else { return localOwner }
-        return "icloud-" + recordID.recordName
-    }
-
-    // The iCloud user record name inside an owner key ("icloud-<name>"), nil for "local".
-    static func iCloudRecordName(of owner: String) -> String? {
-        owner.hasPrefix("icloud-") ? String(owner.dropFirst("icloud-".count)) : nil
-    }
-
-    // The previous account whose data this owner should adopt, if any:
-    // the Firebase account still signed in on this device, else the only account
-    // stored on the device, else the "local" data from before iCloud was available.
-    static func previousOwner(for owner: String) -> String? {
-        if let uid = Auth.auth().currentUser?.uid, uid != owner { return uid }
-        let accounts = storedAccountIDs().filter { $0 != owner && $0 != localOwner }
-        if accounts.count == 1 { return accounts[0] }
-        if owner != localOwner, storedAccountIDs().contains(localOwner) { return localOwner }
+        for attempt in 0..<5 {
+            switch try? await container.accountStatus() {
+            case .available?:
+                return try? await container.userRecordID().recordName
+            case .couldNotDetermine?, .temporarilyUnavailable?, nil:
+                if attempt < 4 { try? await Task.sleep(for: .seconds(1)) }
+            default:
+                return nil
+            }
+        }
         return nil
+    }
+
+    // The data on this device from before Sign in with Apple, if this is the first Apple
+    // ID signing in here. Later Apple IDs never adopt it (it isn't theirs).
+    static func legacyOwner(for owner: String) async -> String? {
+        guard owner.hasPrefix("apple-"), !UserDefaults.standard.bool(forKey: adoptedKey) else { return nil }
+        let stored = storedAccountIDs().filter { !$0.hasPrefix("apple-") }
+        if let name = await iCloudRecordName() {
+            let icloudOwner = "icloud-" + name
+            // On this device, or synced from the user's other devices before Sign in with Apple.
+            if stored.contains(icloudOwner) || PersonalStore(owner: icloudOwner)?.isMigrated == true {
+                return icloudOwner
+            }
+        }
+        if stored.count == 1 { return stored[0] }
+        if stored.contains(localOwner) { return localOwner }
+        return nil
+    }
+
+    static func markLegacyAdopted() {
+        UserDefaults.standard.set(true, forKey: adoptedKey)
     }
 
     // Accounts that have data on this device (UserDefaults suites "wahj.account.<id>").

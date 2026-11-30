@@ -324,7 +324,11 @@
         }
       }
     },
+    "iCloud غير متصل في هذا الجهاز: عاداتك محفوظة عليه، وتتزامن لما تسجّل دخولك إلى iCloud من الإعدادات." : {
+
+    },
     "name@example.com" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -383,6 +387,7 @@
 
     },
     "أعد كتابة كلمة المرور" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -442,6 +447,7 @@
       }
     },
     "أنشئ حسابك بالإيميل وكلمة المرور" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -471,6 +477,7 @@
 
     },
     "إذا كان البريد مرتبطًا بحساب، بتوصلك رسالة لاستعادة كلمة المرور. شيّك البريد غير المرغوب أيضًا." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -509,6 +516,7 @@
 
     },
     "إنشاء حساب" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -529,6 +537,7 @@
       }
     },
     "ابدأ" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -552,6 +561,7 @@
       }
     },
     "ابدأ رحلتك معنا" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -661,6 +671,7 @@
 
     },
     "اكتب بريدك الإلكتروني أولًا." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -671,6 +682,7 @@
       }
     },
     "اكتب كلمة مرور من ٦ أحرف على الأقل." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -812,6 +824,7 @@
       }
     },
     "البريد الإلكتروني" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -822,6 +835,7 @@
       }
     },
     "البريد مسجّل من قبل. اختر تسجيل الدخول." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1017,6 +1031,9 @@
     "المتابعة" : {
 
     },
+    "المتابعة بدون حساب" : {
+
+    },
     "المجموعة %@، %@ من ١٠٠ نقطة" : {
       "localizations" : {
         "ar" : {
@@ -1038,6 +1055,7 @@
       }
     },
     "المحاولات كثيرة. انتظر قليلًا وحاول مرة ثانية." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1148,6 +1166,7 @@
       }
     },
     "تأكد من اتصال الإنترنت وحاول مرة ثانية." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1161,6 +1180,7 @@
 
     },
     "تأكيد كلمة المرور" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1173,6 +1193,9 @@
     "تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
 
     },
+    "تتزامن عاداتك مع أجهزتك عن طريق iCloud." : {
+
+    },
     "تخطي" : {
 
     },
@@ -1180,7 +1203,6 @@
 
     },
     "تسجيل الخروج" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1189,6 +1211,9 @@
           }
         }
       }
+    },
+    "تسجيل الخروج من وهج؟" : {
+
     },
     "تسجيل الخروج؟" : {
       "extractionState" : "stale",
@@ -1202,6 +1227,7 @@
       }
     },
     "تسجيل الدخول" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1258,6 +1284,7 @@
       }
     },
     "تعذّر الدخول. تأكد من البريد وكلمة المرور." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1398,6 +1425,7 @@
       }
     },
     "تنبيه" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1661,7 +1689,11 @@
         }
       }
     },
+    "سجّل دخولك بـ Apple" : {
+
+    },
     "سجّل دخولك بالإيميل وكلمة المرور" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1713,6 +1745,7 @@
 
     },
     "صار خطأ في الدخول، نحاول مرة ثانية؟" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1756,6 +1789,7 @@
       }
     },
     "صيغة البريد الإلكتروني غير صحيحة." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1798,7 +1832,11 @@
         }
       }
     },
+    "عاداتك على هذا الجهاز تنتقل لحسابك" : {
+
+    },
     "عاداتك محفوظة على هذا الجهاز. سجّل دخولك إلى iCloud من إعدادات الجوال لتتزامن مع أجهزتك." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1819,6 +1857,12 @@
         }
       }
     },
+    "عاداتك ونقاطك تبقى محفوظة في حسابك" : {
+
+    },
+    "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
+
+    },
     "عاداتك ونقاطك تبقى محفوظة، وترجع لما تسجّل دخولك مرة ثانية." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1831,6 +1875,7 @@
       }
     },
     "عاداتك ونقاطك تتزامن مع أجهزتك. لتبديل الحساب، غيّر حساب iCloud من إعدادات الجوال." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1887,6 +1932,7 @@
       }
     },
     "عندك حساب؟ سجّل دخولك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1903,6 +1949,7 @@
 
     },
     "غير متصل بـ iCloud" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1933,6 +1980,7 @@
       }
     },
     "فعّل Email/Password من إعدادات Authentication في Firebase." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2041,6 +2089,7 @@
 
     },
     "كلمة المرور" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2051,6 +2100,7 @@
       }
     },
     "كلمة المرور ضعيفة. اختر كلمة أطول وأقوى." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2061,6 +2111,7 @@
       }
     },
     "كلمتا المرور غير متطابقتين." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2152,6 +2203,7 @@
       }
     },
     "ما عندك حساب؟ أنشئ حسابًا" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2205,6 +2257,7 @@
 
     },
     "متصل بحساب iCloud" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2370,6 +2423,7 @@
 
     },
     "نسيت كلمة المرور؟" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2403,6 +2457,7 @@
       }
     },
     "نورت من جديد" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2423,6 +2478,7 @@
       }
     },
     "هذا الحساب موقوف. تواصل مع مسؤول التطبيق." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
