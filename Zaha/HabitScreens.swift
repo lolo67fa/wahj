@@ -303,7 +303,7 @@ struct StartHabitTogetherScreen: View {
     private static func daysText(_ days: Set<Int>) -> String {
         if days.count == 7 { return String(localized: "يوميًا") }
         let names = [String(localized: "السبت"), String(localized: "الأحد"), String(localized: "الاثنين"), String(localized: "الثلاثاء"), String(localized: "الأربعاء"), String(localized: "الخميس"), String(localized: "الجمعة")]
-        return days.sorted().map { names[$0] }.joined(separator: "، ")
+        return days.sorted().map { names[$0] }.joined(separator: appUsesArabic ? "، " : ", ")
     }
     var body: some View {
         ZStack {
