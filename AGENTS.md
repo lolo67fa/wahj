@@ -39,13 +39,24 @@ Wahj has two independent versions in this one GitHub repository:
 
 ## Files and ownership
 
-- Each teammate's folder holds their own work: `Lamis/`, `Lujain/`, `Mays/`, `Zaha/`;
-  `Wahj/` holds Ghala's app shell and onboarding; `Shared/` holds code used by everyone.
-- New code and new standalone files written for Lamis's App Store work go in `Lamis/`
-  (e.g. `Lamis/Persistence/` for SwiftData, iCloud identity and sync).
-- When a change is genuinely needed in someone else's existing file, make the smallest change
-  there and mention it; never move their file or present it as someone else's work.
-- Don't move or rename files just for tidiness.
+Principle: Lamis's new work belongs to her and stays in her folder; existing teammates' work
+stays theirs, even when it needs updating.
+
+1. New files: any new file containing Lamis's work or features goes in `Lamis/` (subfolders
+   allowed, e.g. `Lamis/Persistence/`) and is her original contribution.
+2. New code and features: new, independently written functionality for Lamis is attributed to
+   her. Never put it in another teammate's folder or present it as their work.
+3. Existing teammate files: when a change is needed in a teammate's file, update it where it is,
+   keep its original ownership and authorship, and make only the necessary change. Never claim
+   the original work. Original owners (Academy history): Ghala — `Wahj/` (app shell,
+   onboarding), `Shared/SharedJourneys.swift`, `Shared/AppTheme.swift`,
+   `Shared/HabitProgress.swift`, `Shared/NujaimaNotifications.swift`; Lujain — `Lujain/`;
+   Mays — `Mays/`; Zaha — `Zaha/`; Lamis — `Lamis/`, `Shared/Theme.swift`.
+4. Commits: authored as Lamis (`xtvkyx <ljabli@icloud.com>`), describing accurately what changed
+   and in whose files. Never overwrite, reassign or misrepresent anyone's existing work.
+5. Don't reorganize existing files unnecessarily; keep the project structure and Xcode
+   references intact. Project-wide files stay where the tools need them (`AGENTS.md`,
+   `CLAUDE.md`, `Wahj/Wahj.entitlements`, the scheme, the String Catalogs, `Config/Info.plist`).
 
 ## Instruction files
 
