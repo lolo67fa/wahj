@@ -42,7 +42,7 @@ private enum IntroAppearance: String, CaseIterable, Identifiable {
 struct OnboardingView: View {
     // نفس اختيار المظهر في الإعدادات، ويتطبق على التطبيق كله فورًا.
     @AppStorage("appearance", store: .standard)
-    private var appearance = "system"
+    private var appearance = "dark"
     // لون وهج: بنفسجي (الأصلي) أو كحلي، ويتطبق على التطبيق كله فورًا.
     @AppStorage(ColorTheme.storageKey, store: .standard)
     private var colorTheme = ColorTheme.purple
@@ -121,12 +121,11 @@ struct OnboardingView: View {
                 }
             }
 
-            HStack(alignment: .top, spacing: 14) {
-                ForEach(IntroAppearance.allCases) { option in
-                    appearanceOption(option)
-                }
-            }
-            .padding(.top, 28)
+            // الفاتح والداكن يتغيّرون من الإعدادات (التطبيق يبدأ بالداكن)
+            Text("تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت.")
+                .font(.footnote)
+                .foregroundStyle(IntroColors.secondary)
+                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 24)

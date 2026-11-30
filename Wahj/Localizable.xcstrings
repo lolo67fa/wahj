@@ -63,6 +63,7 @@
 
     },
     "«حسب الجهاز» يتبدل تلقائياً مع إعدادات جوالك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1265,6 +1266,16 @@
         }
       }
     },
+    "تسجيل الدخول باستخدام Apple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple"
+          }
+        }
+      }
+    },
     "تشجيع من %@" : {
       "localizations" : {
         "en" : {
@@ -1357,6 +1368,9 @@
       }
     },
     "تقدر تبدأ المذاكرة مع صديق آخر.\nكل رحلة لها عادة وجدول ورصيد مستقل." : {
+
+    },
+    "تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت." : {
 
     },
     "تقدم اليوم: %lld من %lld نقطة. النجمة %lld: %lld من ١٠٠ نقطة" : {
@@ -1753,6 +1767,16 @@
     },
     "سماك تنتظرك" : {
 
+    },
+    "سهيل" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suhail"
+          }
+        }
+      }
     },
     "سويت عادة" : {
 
@@ -2639,16 +2663,6 @@
     },
     "يوميًا" : {
 
-    },
-    "سهيل" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suhail"
-          }
-        }
-      }
     }
   },
   "version" : "1.3"

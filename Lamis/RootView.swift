@@ -7,7 +7,8 @@ struct RootView: View {
     @Environment(HabitStore.self) private var store
     @Environment(JourneyService.self) private var journeyService
     @Environment(InviteInbox.self) private var inviteInbox
-    @State private var selectedTab = 1
+    // Kept across the redraw after changing the color theme or the language.
+    @SceneStorage("wahj.selectedTab") private var selectedTab = 1
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {

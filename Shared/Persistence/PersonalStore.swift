@@ -232,6 +232,9 @@ final class PersonalStore {
 
     // The settings keys mirrored into the profile; they live in the account's
     // UserDefaults (read by the screens with @AppStorage); "appearance" and "colorTheme" in .standard.
+    // When the appearance or color theme was last chosen on this device (set by WahjApp).
+    static let deviceSettingsChangedKey = "deviceSettingsChangedAt"
+
     static let profileKeys = ["displayName", "hasCompletedOnboarding", "selectedStarIndex", "sky.celebrated.v1"]
 
     // Saves the device's current settings into the profile.
@@ -275,6 +278,10 @@ final class PersonalStore {
         if defaults.string(forKey: "sky.celebrated.v1") != celebrated, !celebrated.isEmpty {
             defaults.set(celebrated, forKey: "sky.celebrated.v1")
         }
+        // Appearance and color theme: a choice made on this device after the profile was
+        // last saved wins (it's on its way to the profile), so it's never put back.
+        let deviceChange = UserDefaults.standard.object(forKey: Self.deviceSettingsChangedKey) as? Date ?? .distantPast
+        guard profile.updatedAt > deviceChange else { return }
         if !profile.appearance.isEmpty, UserDefaults.standard.string(forKey: "appearance") != profile.appearance {
             UserDefaults.standard.set(profile.appearance, forKey: "appearance")
         }

@@ -205,9 +205,13 @@ struct DashboardHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(greeting)
-                .font(.largeTitle)
+                .font(.title)
                 .bold()
                 .foregroundStyle(AppTheme.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                // يبعد عن زر الإعدادات اللي في نفس السطر
+                .padding(.trailing, 52)
 
             Text(dateText)
                 .font(.headline)

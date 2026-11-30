@@ -38,7 +38,7 @@ struct WahjApp: App {
     @State private var journeyService = JourneyService()
     @State private var inviteInbox = InviteInbox()
     // فاتح / داكن / حسب الجهاز — من صفحة المظهر في البداية أو الإعدادات.
-    @AppStorage("appearance") private var appearance = Appearance.system
+    @AppStorage("appearance") private var appearance = Appearance.dark
     // لغة وهج نفسها (عربي افتراضيًا، مستقلة عن لغة الجوال). من البداية أو الإعدادات.
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.arabic
     // لون وهج: بنفسجي (الأصلي) أو كحلي. من البداية أو الإعدادات.
@@ -62,6 +62,13 @@ struct WahjApp: App {
                 .id("\(language.rawValue)-\(colorTheme.rawValue)")
                 .onChange(of: language) { _, newValue in
                     newValue.activate()
+                }
+                // Chosen on this device just now: the synced profile mustn't put the old value back.
+                .onChange(of: colorTheme) {
+                    UserDefaults.standard.set(Date.now, forKey: PersonalStore.deviceSettingsChangedKey)
+                }
+                .onChange(of: appearance) {
+                    UserDefaults.standard.set(Date.now, forKey: PersonalStore.deviceSettingsChangedKey)
                 }
                 // wahj://invite/CODE (والروابط القديمة https://wahj-ad44b.web.app/i/CODE)
                 // تنحفظ الدعوة وتفتح بعد تسجيل الدخول والتهيئة.

@@ -10,9 +10,12 @@ import SwiftUI
 
 // Gear button on the home page that opens Lamis's Settings page.
 struct SettingsButton: View {
+    // Settings stays open across the redraw after changing the color theme or the language.
+    @SceneStorage("wahj.settingsOpen") private var isOpen = false
+
     var body: some View {
-        NavigationLink {
-            SettingsView()
+        Button {
+            isOpen = true
         } label: {
             Image(systemName: "gearshape")
                 .font(.title3)
@@ -22,6 +25,9 @@ struct SettingsButton: View {
                 .overlay(Circle().stroke(Theme.border, lineWidth: 1))
         }
         .accessibilityLabel("الإعدادات")
+        .navigationDestination(isPresented: $isOpen) {
+            SettingsView()
+        }
     }
 }
 

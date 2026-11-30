@@ -92,6 +92,8 @@ struct ContentView: View {
                         size: 183
                     )
                 }
+                // نفس المكان بالعربي والإنجليزي (ما تنعكس مع اتجاه اللغة)
+                .environment(\.layoutDirection, .leftToRight)
 
                 Spacer()
                     .frame(height: 50)
@@ -111,14 +113,9 @@ struct ContentView: View {
                 VStack(spacing: 14) {
                     // زر Apple الأصلي بدون تعديل على شكله، حسب إرشادات Apple:
                     // أسود على الخلفية الفاتحة، وأبيض على الداكنة.
-                    SignInWithAppleButton(.signIn) { request in
-                        request.requestedScopes = [.fullName]
-                    } onCompletion: { result in
+                    AppleSignInButton { result in
                         signInWithApple(result)
                     }
-                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                    .frame(width: 280, height: 60)
-                    .clipShape(Capsule())
 
                     // بدون حساب: العادات تنحفظ على هذا الجهاز فقط
                     Button {

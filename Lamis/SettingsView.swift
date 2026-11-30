@@ -4,7 +4,7 @@ import SwiftUI
 // and a few general rows. Both are saved with @AppStorage in .standard; WahjApp applies them.
 struct SettingsView: View {
     // Device-level (not per account), the same key the app and onboarding use.
-    @AppStorage("appearance", store: .standard) private var appearance = Appearance.system
+    @AppStorage("appearance", store: .standard) private var appearance = Appearance.dark
     @Environment(\.openURL) private var openURL
     // Device-level like the appearance: which language Wahj uses.
     @AppStorage(AppLanguage.storageKey, store: .standard) private var language = AppLanguage.arabic
@@ -35,15 +35,13 @@ struct SettingsView: View {
                 section(title: String(localized: "المظهر")) {
                     VStack(spacing: 12) {
                         HStack(spacing: 10) {
-                            ForEach(Appearance.allCases, id: \.self) { option in
+                            // Light or Dark (Wahj starts in Dark)
+                            ForEach([Appearance.light, Appearance.dark], id: \.self) { option in
                                 AppearanceCard(option: option, isSelected: appearance == option) {
                                     appearance = option
                                 }
                             }
                         }
-                        Text("«حسب الجهاز» يتبدل تلقائياً مع إعدادات جوالك")
-                            .font(.caption)
-                            .foregroundStyle(Theme.text.opacity(0.6))
                     }
                 }
 
