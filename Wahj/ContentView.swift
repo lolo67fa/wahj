@@ -13,7 +13,7 @@ struct ContentView: View {
     @State private var checkingSession = true
 
     // Whose data is open: the Apple ID signed in with Sign in with Apple ("apple-…"),
-    // or "local" when using Wahj without an account. See Shared/Persistence/AppIdentity.swift.
+    // or "local" when using Wahj without an account. See Lamis/Persistence/AppIdentity.swift.
     @State private var accountID: String?
     // The Wahj session on this device (set by signing in, cleared by signing out in Settings).
     @AppStorage(AppIdentity.appleUserKey, store: .standard) private var appleUserID = ""

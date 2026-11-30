@@ -148,7 +148,7 @@ final class HabitStore {
         return defaults
     }
 
-    // The account's SwiftData storage (Shared/Persistence/PersonalStore.swift).
+    // The account's SwiftData storage (Lamis/Persistence/PersonalStore.swift).
     // nil if it couldn't be opened; the old storage below is then used on its own.
     @ObservationIgnored private var sync: PersonalStore?
 

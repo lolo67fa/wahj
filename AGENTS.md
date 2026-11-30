@@ -37,6 +37,21 @@ Wahj has two independent versions in this one GitHub repository:
 - Commits are authored only as Lamis: `xtvkyx <ljabli@icloud.com>` (set in this repository's
   git config). Never add an AI as author, co-author or contributor.
 
+## Files and ownership
+
+- Each teammate's folder holds their own work: `Lamis/`, `Lujain/`, `Mays/`, `Zaha/`;
+  `Wahj/` holds Ghala's app shell and onboarding; `Shared/` holds code used by everyone.
+- New code and new standalone files written for Lamis's App Store work go in `Lamis/`
+  (e.g. `Lamis/Persistence/` for SwiftData, iCloud identity and sync).
+- When a change is genuinely needed in someone else's existing file, make the smallest change
+  there and mention it; never move their file or present it as someone else's work.
+- Don't move or rename files just for tidiness.
+
+## Instruction files
+
+- `AGENTS.md` (this file) holds all the project's rules. `CLAUDE.md` only points here, because
+  Claude Code reads `CLAUDE.md` automatically; there are no separate rules in it.
+
 ## Product rules
 
 - No emojis anywhere in Wahj (buttons, labels, notifications, onboarding, empty states,
