@@ -151,6 +151,12 @@ struct JourneyState: Identifiable, Equatable {
         completions.filter { $0.uid == uid }.count * HabitProgress.pointsPerCompletion
     }
 
+    // The member completed the shared habit today.
+    func didCompleteToday(_ uid: String, now: Date = .now) -> Bool {
+        let today = DayKey.key(for: now)
+        return completions.contains { $0.uid == uid && $0.day == today }
+    }
+
     // Today is one of the shared habit's days and this member hasn't completed it yet:
     // the moment a friend's encouragement helps most.
     func isWaitingToday(_ uid: String, now: Date = .now) -> Bool {
@@ -260,6 +266,8 @@ final class JourneyService {
     private(set) var syncError: String?
     // "journeyId|memberId" for friends the user already encouraged today.
     private(set) var cheeredToday: Set<String> = []
+    // journeyId -> names of the friends who encouraged the user today (shown in the journey page).
+    private(set) var cheersReceivedToday: [String: [String]] = [:]
 
     // The service in use, for iCloud pushes that arrive through the app delegate.
     @ObservationIgnored static weak var active: JourneyService?
@@ -432,11 +440,18 @@ final class JourneyService {
     }
 
     fileprivate func publish() {
-        guard let me = accountID else { states = []; cheeredToday = []; return }
+        guard let me = accountID else { states = []; cheeredToday = []; cheersReceivedToday = [:]; return }
         let today = DayKey.key(for: .now)
         cheeredToday = Set(mine.flatMap { journeyId, zone in
             zone.cheers.filter { $0.day == today }.map { "\(journeyId)|\($0.to)" }
         })
+        cheersReceivedToday = friends.compactMapValues { zones in
+            let names = zones.values
+                .filter { zone in zone.cheers.contains { $0.to == me && $0.day == today } }
+                .compactMap { $0.member?.displayName }
+                .sorted()
+            return names.isEmpty ? nil : names
+        }
         states = mine.compactMap { journeyId, own -> JourneyState? in
             guard let ownMember = own.member, ownMember.active else { return nil }
             let others = friends[journeyId] ?? [:]

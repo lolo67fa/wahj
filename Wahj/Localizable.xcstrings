@@ -699,6 +699,16 @@
         }
       }
     },
+    "أنجز عادة اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did today's habit"
+          }
+        }
+      }
+    },
     "أنجزت %@ من %@ عادات اليوم" : {
       "localizations" : {
         "ar" : {
@@ -1006,6 +1016,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Choose reminder time"
+          }
+        }
+      }
+    },
+    "استخدمت فرصة هذا الشهر، وترجع لك أول الشهر الجاي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have used this month's chance. It comes back at the start of next month."
           }
         }
       }
@@ -1944,6 +1964,7 @@
       }
     },
     "تسجيل الدخول باستخدام Apple" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2672,6 +2693,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encourage %@"
+          }
+        }
+      }
+    },
+    "شجّعك اليوم: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encouraged you today: %@"
           }
         }
       }
@@ -4033,16 +4064,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily"
-          }
-        }
-      }
-    },
-    "استخدمت فرصة هذا الشهر، وترجع لك أول الشهر الجاي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You have used this month's chance. It comes back at the start of next month."
           }
         }
       }

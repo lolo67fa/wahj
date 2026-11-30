@@ -2,11 +2,15 @@
 //  AppleSignInButton.swift
 //  Wahj
 //
-//  Sign in with Apple, drawn in Apple's black / white button style (Human Interface
-//  Guidelines) with the title in Wahj's own language. The system button
-//  (SignInWithAppleButton) always follows the iPhone's language, so it stayed Arabic
-//  when Wahj was switched to English. The sign-in itself is Apple's
-//  (ASAuthorizationController), nothing else is involved.
+//  Apple's system-provided Sign in with Apple button (SignInWithAppleButton, which is
+//  ASAuthorizationAppleIDButton), as the Human Interface Guidelines recommend: iOS
+//  draws the Apple logo, the title (localized by the system), the proportions and the
+//  accessibility label. Wahj only picks the style for the background behind it and
+//  the size and corner shape.
+//
+//  The title follows the app's language as iOS sees it. Wahj saves its own language
+//  choice for iOS too (see AppLanguage), so after switching language the button shows
+//  the new language from the next launch.
 //
 
 import SwiftUI
@@ -16,67 +20,27 @@ struct AppleSignInButton: View {
     let onCompletion: (Result<ASAuthorization, Error>) -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-    @State private var coordinator = AppleSignInCoordinator()
 
     var body: some View {
-        // Black on light backgrounds, white on dark ones, as Apple recommends.
-        let isDark = colorScheme == .dark
-        Button {
-            coordinator.start(onCompletion)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "apple.logo")
-                    .font(.system(size: 20, weight: .medium))
-                Text("تسجيل الدخول باستخدام Apple")
-                    .font(.system(size: 19, weight: .medium))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(isDark ? Color.black : Color.white)
-            .frame(width: 280, height: 60)
-            .background(isDark ? Color.white : Color.black, in: Capsule())
+        SignInWithAppleButton(.signIn) { request in
+            request.requestedScopes = [.fullName]
+        } onCompletion: { result in
+            onCompletion(result)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("تسجيل الدخول باستخدام Apple")
-    }
-}
-
-// Runs Apple's sign-in sheet and reports the result.
-final class AppleSignInCoordinator: NSObject, ASAuthorizationControllerDelegate,
-                                    ASAuthorizationControllerPresentationContextProviding {
-    private var completion: ((Result<ASAuthorization, Error>) -> Void)?
-
-    func start(_ completion: @escaping (Result<ASAuthorization, Error>) -> Void) {
-        self.completion = completion
-        let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedScopes = [.fullName]
-        let controller = ASAuthorizationController(authorizationRequests: [request])
-        controller.delegate = self
-        controller.presentationContextProvider = self
-        controller.performRequests()
-    }
-
-    nonisolated func authorizationController(controller: ASAuthorizationController,
-                                             didCompleteWithAuthorization authorization: ASAuthorization) {
-        MainActor.assumeIsolated { completion?(.success(authorization)) }
-    }
-
-    nonisolated func authorizationController(controller: ASAuthorizationController,
-                                             didCompleteWithError error: Error) {
-        MainActor.assumeIsolated { completion?(.failure(error)) }
-    }
-
-    nonisolated func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        MainActor.assumeIsolated {
-            UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .flatMap(\.windows)
-                .first { $0.isKeyWindow } ?? ASPresentationAnchor()
-        }
+        // White on Wahj's dark night background, black on the light one.
+        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+        // Larger than Apple's minimum (140 × 30 pt); a full pill like Wahj's other buttons.
+        .frame(width: 280, height: 56)
+        .clipShape(Capsule())
     }
 }
 
 #Preview {
-    AppleSignInButton { _ in }
-        .padding()
+    VStack(spacing: 20) {
+        AppleSignInButton { _ in }
+        AppleSignInButton { _ in }
+            .environment(\.colorScheme, .dark)
+            .padding()
+            .background(Color.black)
+    }
 }

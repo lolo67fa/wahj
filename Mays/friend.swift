@@ -30,6 +30,17 @@ struct FriendsListView: View {
                     header
                     starCard
 
+                    // تشجيع وصلك اليوم من أصدقائك في هذه الرحلة
+                    if let names = service.cheersReceivedToday[state.id], !names.isEmpty {
+                        Label(String(localized: "شجّعك اليوم: \(names.joined(separator: appUsesArabic ? "، " : ", "))"),
+                              systemImage: "hands.clap.fill")
+                            .font(.subheadline.bold())
+                            .foregroundStyle(AppTheme.accent)
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+                    }
+
                     Text("أصدقاؤك")
                         .font(.footnote.bold())
                         .foregroundStyle(AppTheme.textSecondary)
@@ -88,7 +99,11 @@ struct FriendsListView: View {
         }
         // الصفحة من اليمين لليسار
         .environment(\.layoutDirection, appLayoutDirection)
-        .task(id: state.id) { await loadInvites() }
+        // يجيب آخر تقدم وتشجيع الأصدقاء أول ما تنفتح الصفحة
+        .task(id: state.id) {
+            service.refresh()
+            await loadInvites()
+        }
         // نافذة المشاركة حقت ابل
         .sheet(item: $shareInvite, onDismiss: { Task { await loadInvites() } }) { invite in
             ShareSheet(items: [InviteItem(invite: invite)]) { _ in shareInvite = nil }
@@ -201,7 +216,11 @@ struct FriendsListView: View {
                     .font(.caption)
                     .foregroundStyle(AppTheme.textSecondary)
                 // صديقة ما أنجزت عادة اليوم بعد: وقت التشجيع
-                if !isMe && member.active && state.isWaitingToday(member.id) {
+                if member.active && state.didCompleteToday(member.id) {
+                    Label("أنجز عادة اليوم", systemImage: "checkmark.circle.fill")
+                        .font(.caption2.bold())
+                        .foregroundStyle(AppTheme.gold)
+                } else if !isMe && member.active && state.isWaitingToday(member.id) {
                     Text("ما أنجز عادة اليوم بعد")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.accent)

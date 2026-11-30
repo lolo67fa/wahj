@@ -19,6 +19,8 @@ enum FriendsTheme {
 struct AppBackground: View {
     var body: some View {
         FriendsTheme.background.ignoresSafeArea()
+            // نجمة شهاب صغيرة تمر بين فترة وفترة (Lamis/ShootingStar.swift)
+            .overlay { ShootingStar().ignoresSafeArea() }
     }
 }
 

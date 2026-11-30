@@ -19,6 +19,9 @@ struct ShootingStar: View {
 
     private let trailLength: CGFloat = 70
 
+    // Only one shooting star in the whole app at a time (screens can stack backgrounds).
+    private static var isFlying = false
+
     var body: some View {
         GeometryReader { geometry in
             if let flight {
@@ -53,6 +56,9 @@ struct ShootingStar: View {
     }
 
     private func fly() async {
+        guard !Self.isFlying else { return }
+        Self.isFlying = true
+        defer { Self.isFlying = false }
         // From the upper part of the screen, diagonally down to the other side.
         let leftToRight = Bool.random()
         let startX = leftToRight ? CGFloat.random(in: 0.05...0.4) : CGFloat.random(in: 0.6...0.95)
