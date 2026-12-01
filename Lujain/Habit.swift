@@ -130,7 +130,8 @@ struct PointsBadge: View {
             Text("+\(points)")
                 .font(.system(size: 13, weight: .bold))
         }
-        .foregroundStyle(Color(hex: "8C338C"))
+        .foregroundStyle(ColorTheme.dynamicColor(purple: UIColor(red: 0x8C / 255, green: 0x33 / 255, blue: 0x8C / 255, alpha: 1),
+                                                  navy: UIColor(red: 0x2F / 255, green: 0x55 / 255, blue: 0x97 / 255, alpha: 1)))
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .background(

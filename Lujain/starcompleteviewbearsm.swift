@@ -142,10 +142,10 @@ struct ConstellationView: View {
                         .trim(from: 0, to: lineProgress[i])
                         .stroke(
                             isHandle ? Color(red: 1, green: 0.93, blue: 0.75)
-                                     : Color(red: 0.55, green: 0.40, blue: 0.75).opacity(0.75),
+                                     : ColorTheme.dynamicColor(purple: UIColor(red: 0.55, green: 0.40, blue: 0.75, alpha: 1), navy: UIColor(red: 0.42, green: 0.55, blue: 0.82, alpha: 1)).opacity(0.75),
                             style: StrokeStyle(lineWidth: isHandle ? 3 : 7, lineCap: .round)
                         )
-                        .shadow(color: (isHandle ? Color.yellow : Color.purple).opacity(0.5),
+                        .shadow(color: (isHandle ? Color.yellow : ColorTheme.dynamicColor(purple: .systemPurple, navy: UIColor(red: 0.42, green: 0.55, blue: 0.82, alpha: 1))).opacity(0.5),
                                 radius: isHandle ? 4 : 8)
                 }
 

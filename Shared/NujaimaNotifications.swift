@@ -242,8 +242,12 @@ enum NujaimaNotifications {
         let size = CGSize(width: 300, height: 300)
         let image = UIGraphicsImageRenderer(size: size).image { context in
             let cg = context.cgContext
-            let colors = [UIColor(red: 0.43, green: 0.25, blue: 0.54, alpha: 1).cgColor,
-                          UIColor(red: 0.20, green: 0.13, blue: 0.25, alpha: 1).cgColor] as CFArray
+            let navy = ColorTheme.current == .navy
+            let colors = (navy
+                ? [UIColor(red: 0.13, green: 0.21, blue: 0.37, alpha: 1).cgColor,
+                   UIColor(red: 0.05, green: 0.08, blue: 0.15, alpha: 1).cgColor]
+                : [UIColor(red: 0.43, green: 0.25, blue: 0.54, alpha: 1).cgColor,
+                   UIColor(red: 0.20, green: 0.13, blue: 0.25, alpha: 1).cgColor]) as CFArray
             let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)!
             cg.drawRadialGradient(gradient, startCenter: CGPoint(x: 150, y: 140), startRadius: 0,
                                   endCenter: CGPoint(x: 150, y: 150), endRadius: 230, options: .drawsAfterEndLocation)

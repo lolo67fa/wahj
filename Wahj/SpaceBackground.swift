@@ -9,7 +9,10 @@ import SwiftUI
 
 // الخلفية المشتركة لكل الصفحات
 struct SpaceBackground: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     var body: some View {
+        let _ = colorTheme
         GeometryReader { geometry in
             let sx = geometry.size.width / 402
             let sy = geometry.size.height / 874
@@ -147,6 +150,8 @@ struct SpaceBackground: View {
 // فتبان كأنها جوّا المدار، والكوكب يلف حولها (ورا ثم قدام).
 // الاستخدام: StarOrbit { AnimatedStar(...) } أو StarOrbit() بدون شخصية.
 struct StarOrbit<Center: View>: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
@@ -164,6 +169,7 @@ struct StarOrbit<Center: View>: View {
     private let ringTilt = -18.0
 
     var body: some View {
+        let _ = colorTheme
         TimelineView(.animation(paused: reduceMotion)) { timeline in
             let time = reduceMotion
                 ? 0

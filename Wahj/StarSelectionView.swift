@@ -297,9 +297,12 @@ struct StarSelectionView: View {
 }
 
 struct ConstellationCardBackground: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     let seed: Int
 
     var body: some View {
+        let _ = colorTheme
         GeometryReader { geometry in
             ZStack {
                 AppTheme.elevated
@@ -363,6 +366,8 @@ struct ConstellationCardBackground: View {
 
 // رسم المجموعة النجمية. تستخدمه صفحة «اختار نجمتك» والرئيسية.
 struct ConstellationDrawing: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     let index: Int
     let progress: Double
     let locked: Bool
@@ -481,6 +486,7 @@ struct ConstellationDrawing: View {
     }
 
     var body: some View {
+        let _ = colorTheme
         GeometryReader { geometry in
             let positions = points.map {
                 CGPoint(

@@ -144,11 +144,11 @@ struct ConstellationCanvas: View {
                     LineShape(from: a, to: b)
                         .trim(from: 0, to: progress)
                         .stroke(
-                            soft ? Color(red: 0.55, green: 0.40, blue: 0.75).opacity(0.75)
+                            soft ? ColorTheme.dynamicColor(purple: UIColor(red: 0.55, green: 0.40, blue: 0.75, alpha: 1), navy: UIColor(red: 0.42, green: 0.55, blue: 0.82, alpha: 1)).opacity(0.75)
                                  : Color(red: 1, green: 0.93, blue: 0.75),
                             style: StrokeStyle(lineWidth: soft ? 7 : 3, lineCap: .round)
                         )
-                        .shadow(color: (soft ? Color.purple : Color.yellow).opacity(0.5),
+                        .shadow(color: (soft ? ColorTheme.dynamicColor(purple: .systemPurple, navy: UIColor(red: 0.42, green: 0.55, blue: 0.82, alpha: 1)) : Color.yellow).opacity(0.5),
                                 radius: soft ? 8 : 4)
                 }
 

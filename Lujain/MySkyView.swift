@@ -552,11 +552,14 @@ private struct SkyBubble: Equatable {
 // Far stars drifting slowly and twinkling; from 75 points an occasional soft
 // shooting star. Drawn with Canvas; frozen when `moving` is false.
 private struct DistantStars: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     let time: TimeInterval
     let moving: Bool
     let shootingStars: Bool
 
     var body: some View {
+        let _ = colorTheme
         Canvas { context, size in
             let t = moving ? time : 0
             for i in 0..<70 {
@@ -592,6 +595,8 @@ private struct DistantStars: View {
 // MARK: - Celebration (once per constellation)
 
 private struct CelebrationOverlay: View {
+    // Redraws when the color theme changes (drawn colors follow the theme).
+    @Environment(\.wahjColorTheme) private var colorTheme
     let name: String
     let nextName: String?
     let reduceMotion: Bool
@@ -601,6 +606,7 @@ private struct CelebrationOverlay: View {
     @State private var start = Date.now
 
     var body: some View {
+        let _ = colorTheme
         ZStack {
             AppTheme.background.opacity(0.7).ignoresSafeArea()
                 .onTapGesture(perform: onClose)

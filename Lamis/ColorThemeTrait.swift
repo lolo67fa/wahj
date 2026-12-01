@@ -50,15 +50,18 @@ extension EnvironmentValues {
 }
 
 extension ColorTheme {
-    // A theme color that resolves from the current trait (theme, light/dark).
+    // A theme color for a role, resolved when it's drawn: the saved theme picks the Color
+    // Set and the traits pick light or dark. It reads the saved theme rather than the
+    // trait, because drawing surfaces like Canvas don't receive custom traits (they'd fall
+    // back to Purple); the trait in the environment is what makes the screens redraw.
     nonisolated static func dynamicColor(_ role: String) -> Color {
         Color(uiColor: UIColor { traits in
-            UIColor(named: traits.wahjColorTheme.assetPrefix + role, in: .main, compatibleWith: traits) ?? .clear
+            UIColor(named: ColorTheme.current.assetPrefix + role, in: .main, compatibleWith: traits) ?? .clear
         })
     }
 
-    // A fixed pair of colors (Purple, Navy) that follows the theme trait.
+    // A fixed pair of colors (Purple, Navy) that follows the theme.
     nonisolated static func dynamicColor(purple: UIColor, navy: UIColor) -> Color {
-        Color(uiColor: UIColor { traits in traits.wahjColorTheme == .navy ? navy : purple })
+        Color(uiColor: UIColor { _ in ColorTheme.current == .navy ? navy : purple })
     }
 }

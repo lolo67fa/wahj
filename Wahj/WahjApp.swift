@@ -21,8 +21,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     private static func refreshFriends() async -> UIBackgroundFetchResult {
-        guard let service = JourneyService.active else { return .noData }
+        if let service = JourneyService.active {
+            await service.refreshNow()
+            return .newData
+        }
+        // Woken in the background before the app's screens started (so Friends isn't running
+        // yet): check friends' news directly, so new encouragement shows now rather than the
+        // next time the app is opened. Only for someone signed in to Wahj.
+        guard await AppIdentity.signedInOwner() != nil,
+              let iCloudName = await AppIdentity.iCloudRecordName() else { return .noData }
+        let service = JourneyService()
+        service.activate(account: iCloudName, store: HabitStore())
         await service.refreshNow()
+        service.activate(account: nil, store: HabitStore())
         return .newData
     }
 }

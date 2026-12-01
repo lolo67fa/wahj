@@ -28,7 +28,8 @@ enum ColorTheme: String, CaseIterable, Sendable {
 
     static let storageKey = "colorTheme"
 
-    static var current: ColorTheme {
+    // The saved choice (UserDefaults is safe to read from any thread, e.g. while drawing).
+    nonisolated static var current: ColorTheme {
         UserDefaults.standard.string(forKey: storageKey).flatMap(ColorTheme.init(rawValue:)) ?? .purple
     }
 
