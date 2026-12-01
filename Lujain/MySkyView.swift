@@ -116,7 +116,7 @@ struct MySkyView: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(AppTheme.accent)
                         .frame(width: 44, height: 44)
-                        .background(AppTheme.surface, in: Circle())
+                        .background(WahjGlass(shape: Circle()))
                 }
                 .accessibilityLabel("رجوع")
                 .environment(\.colorScheme, appColorScheme)
@@ -133,7 +133,7 @@ struct MySkyView: View {
                         .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(AppTheme.accent)
                         .frame(width: 44, height: 44)
-                        .background(AppTheme.surface, in: Circle())
+                        .background(WahjGlass(shape: Circle()))
                 }
                 .accessibilityLabel("إعادة توسيط السماء")
                 .environment(\.colorScheme, appColorScheme)
@@ -144,7 +144,7 @@ struct MySkyView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(AppTheme.accent)
                     .frame(width: 44, height: 44)
-                    .background(AppTheme.surface, in: Circle())
+                    .background(WahjGlass(shape: Circle()))
             }
             .accessibilityLabel("اختيار المجموعة")
             .environment(\.colorScheme, appColorScheme)

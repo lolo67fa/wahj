@@ -31,7 +31,7 @@ struct InviteAcceptView: View {
                             .font(.headline)
                             .foregroundStyle(AppTheme.accent)
                             .frame(width: 44, height: 44)
-                            .background(AppTheme.surface, in: Circle())
+                            .background(WahjGlass(shape: Circle()))
                     }
                     .accessibilityLabel("إغلاق")
                 }

@@ -116,7 +116,8 @@ struct FriendsListView: View {
                 }
             }
         } message: {
-            Text("تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة.")
+            // Only this journey: the other journeys and friends aren't affected.
+            Text("تغادر رحلة «\(state.journey.habitTitle)» فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة.")
         }
         .alert("صار خطأ", isPresented: Binding(
             get: { errorMessage != nil },
@@ -147,10 +148,11 @@ struct FriendsListView: View {
                     confirmLeave = true
                 }
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.title3)
+                Image(systemName: "ellipsis")
+                    .font(.headline)
                     .foregroundStyle(AppTheme.accent)
                     .frame(width: 44, height: 44)
+                    .background(WahjGlass(shape: Circle()))
             }
             .accessibilityLabel("خيارات الرحلة")
         }

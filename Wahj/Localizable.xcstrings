@@ -1882,6 +1882,7 @@
       }
     },
     "تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2068,6 +2069,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open the invite"
+          }
+        }
+      }
+    },
+    "تغادر رحلة «%@» فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You leave only the “%@” journey; your other journeys stay. Your past completions stay in the journey, and you keep the habit without sharing."
           }
         }
       }
@@ -2422,6 +2433,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Journey options"
+          }
+        }
+      }
+    },
+    "خيارات العادة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habit options"
           }
         }
       }
@@ -4064,16 +4085,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily"
-          }
-        }
-      }
-    },
-    "خيارات العادة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Habit options"
           }
         }
       }

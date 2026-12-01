@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LamisView: View {
+    @Environment(\.wahjColorTheme) private var colorTheme
     @Environment(HabitStore.self) private var store
     @Binding var selectedTab: Int
     @State private var editingHabit: Habit?
@@ -36,7 +37,7 @@ struct LamisView: View {
                         isAddingHabit = true
                     } label: {
                         Image(systemName: "plus")
-                            .foregroundStyle(AppTheme.text)
+                            .foregroundStyle(colorTheme == .navy ? AppTheme.onAccent : AppTheme.text)
                             .frame(width: 48, height: 48)
                             .background(Theme.pink, in: Circle())
                             .shadow(color: Theme.pink.opacity(0.6), radius: 10)

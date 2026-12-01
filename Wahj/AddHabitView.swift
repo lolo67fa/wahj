@@ -181,10 +181,7 @@ struct AddHabitView: View {
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(pink)
                     .frame(width: 44, height: 44)
-                    .background(rowColor, in: Circle())
-                    .overlay {
-                        Circle().stroke(pink, lineWidth: 1)
-                    }
+                    .background(WahjGlass(shape: Circle()))
             }
             .buttonStyle(.plain)
             .accessibilityLabel("رجوع")
