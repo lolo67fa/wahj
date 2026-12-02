@@ -151,6 +151,23 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 
 `Theme.decorLine` and `Theme.decorDot` are used by `StarryBackground`. The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`.
 
+## Future Work
+
+Ideas we may explore later. They are not built, approved, or in progress.
+
+<table>
+  <tr>
+    <td width="44" align="center"><img src="docs/icons/companion.svg" width="28" alt=""></td>
+    <td><b>Nujaima AI Companion</b><br><sub>A conversational companion that helps reflect on habits, offers encouragement, plans routines and explains progress.</sub></td>
+    <td align="right" width="120"><img src="docs/icons/future-idea.svg" width="104" alt="Future idea"></td>
+  </tr>
+  <tr>
+    <td width="44" align="center"><img src="docs/icons/sky.svg" width="28" alt=""></td>
+    <td><b>My Sky, Further Exploration</b><br><sub>A more immersive sky with richer star and constellation interactions and smoother exploration and navigation.</sub></td>
+    <td align="right" width="120"><img src="docs/icons/future-idea.svg" width="104" alt="Future idea"></td>
+  </tr>
+</table>
+
 ## Team
 
 | Member | Screens | Socials |
