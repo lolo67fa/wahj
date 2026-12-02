@@ -615,7 +615,13 @@ final class HabitStore {
 
     // A habit is missed if one of its chosen days passed (before today) without being completed.
     private func hasMissedDay(_ habit: Habit) -> Bool {
-        guard !habit.isFinished else { return false }
+        !missedDays(of: habit).isEmpty
+    }
+
+    // The habit's chosen days that passed (before today, after it was last handled) without
+    // being completed or restored with the monthly saver.
+    private func missedDays(of habit: Habit) -> [Date] {
+        guard !habit.isFinished else { return [] }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         let lastHandled = [habit.createdAt, habit.lastCompletedDate, habit.lastResolvedDate]
@@ -623,14 +629,24 @@ final class HabitStore {
             .max() ?? .now
 
         guard var day = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: lastHandled)) else {
-            return false
+            return []
         }
+        let line = timeline(for: habit)
+        var missed: [Date] = []
         while day < today {
-            if habit.days.contains(Habit.dayIndex(of: day)) { return true }
+            let key = DayKey.key(for: day)
+            if habit.days.contains(Habit.dayIndex(of: day)), !line.isCompleted(key), !line.isForgiven(key) {
+                missed.append(day)
+            }
             guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
             day = next
         }
-        return false
+        return missed
+    }
+
+    // The calendar day the monthly saver restores: the most recent missed day of any habit.
+    var saverDate: Date? {
+        habits.flatMap(missedDays(of:)).max()
     }
 
     // The streak saver can be used once per calendar month.
@@ -642,12 +658,27 @@ final class HabitStore {
     }
 
     // "Use this month's chance": keep the progress and forgive the missed day.
+    // Restores one missed calendar day (saverDate) for every habit that was due and not done
+    // on it, so that day keeps the streak. Other missed days, completions and points are
+    // unchanged. A habit whose only miss was that day stops asking; others still ask about
+    // their other missed days. Once per calendar month.
     func useSaver(_ habit: Habit) {
-        guard canUseSaver else { return }
+        guard canUseSaver, let day = saverDate else { return }
         if canPersist { defaults.set(Date.now, forKey: saverKey) }
         sync?.recordSaverUse()
-        forgiveMissedDays(of: habit)
-        resolveMissed(habit, resetProgress: false)
+        restoreDay(day)
+        recompute()
+    }
+
+    private func restoreDay(_ day: Date) {
+        let key = DayKey.key(for: day)
+        for habit in habits {
+            let line = timeline(for: habit)
+            if line.isDue(day, key: key) && !line.isCompleted(key) && !line.isForgiven(key) {
+                log.forgiven.append(ForgivenDay(habitID: habit.id, day: key))
+            }
+        }
+        saveLog()
     }
 
     // "Start a new streak": progress goes back to zero.
@@ -666,26 +697,6 @@ final class HabitStore {
         }
         recompute()
         // The next missed habit (if any) is shown after this page closes; see RootView.
-    }
-
-    // The saver forgives the missed due days (up to yesterday), so they don't break the
-    // streak. It is still limited to once per month by canUseSaver.
-    private func forgiveMissedDays(of habit: Habit) {
-        let calendar = Calendar.current
-        let line = timeline(for: habit)
-        let lastHandled = [habit.createdAt, habit.lastCompletedDate, habit.lastResolvedDate]
-            .compactMap { $0 }.max() ?? .now
-        guard var day = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: lastHandled)) else { return }
-        let today = calendar.startOfDay(for: .now)
-        while day < today {
-            let key = DayKey.key(for: day)
-            if line.isDue(day, key: key) && !line.isCompleted(key) && !line.isForgiven(key) {
-                log.forgiven.append(ForgivenDay(habitID: habit.id, day: key))
-            }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
-        }
-        saveLog()
     }
 
     // MARK: - Saving

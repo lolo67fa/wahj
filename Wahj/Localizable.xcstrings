@@ -4188,6 +4188,16 @@
           }
         }
       }
+    },
+    "يرجّع يوم %@ لكل عاداتك، ويبقى الستريك." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restores %@ for all your habits, so your streak continues."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

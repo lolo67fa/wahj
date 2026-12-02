@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct LamisView: View {
-    @Environment(\.wahjColorTheme) private var colorTheme
     @Environment(HabitStore.self) private var store
     @Binding var selectedTab: Int
     @State private var editingHabit: Habit?
@@ -36,11 +35,12 @@ struct LamisView: View {
                     Button {
                         isAddingHabit = true
                     } label: {
+                        // Same theme-tinted glass as the other secondary controls.
                         Image(systemName: "plus")
-                            .foregroundStyle(colorTheme == .navy ? AppTheme.onAccent : AppTheme.text)
+                            .font(.headline)
+                            .foregroundStyle(AppTheme.accent)
                             .frame(width: 48, height: 48)
-                            .background(Theme.pink, in: Circle())
-                            .shadow(color: Theme.pink.opacity(0.6), radius: 10)
+                            .background(WahjGlass(shape: Circle()))
                     }
                     .accessibilityLabel("أضف عادة")
                 }

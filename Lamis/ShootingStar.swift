@@ -71,14 +71,16 @@ final class MeteorClock {
     }
 
     private func launch() {
-        // From the upper area, on a shallow diagonal (about 25–30°), toward the other side.
+        // Through the top band of the screen (above the cards, where the headers are
+        // transparent), on a shallow diagonal toward the other side. Lower down it would pass
+        // behind the opaque cards and mostly not be seen.
         let leftToRight = Bool.random()
-        let startX = leftToRight ? Double.random(in: 0.0...0.3) : Double.random(in: 0.7...1.0)
-        let startY = Double.random(in: 0.06...0.32)
-        let dx = leftToRight ? 0.75 : -0.75
+        let startX = leftToRight ? Double.random(in: 0.0...0.25) : Double.random(in: 0.75...1.0)
+        let startY = Double.random(in: 0.02...0.08)
+        let dx = leftToRight ? 0.8 : -0.8
         flight = Flight(start: .now,
                         from: CGPoint(x: startX, y: startY),
-                        to: CGPoint(x: startX + dx, y: startY + 0.18))
+                        to: CGPoint(x: startX + dx, y: startY + 0.12))
     }
 }
 

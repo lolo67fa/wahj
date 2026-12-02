@@ -345,11 +345,11 @@ struct ConstellationCardBackground: View {
 
                         context.stroke(
                             Path(ellipseIn: rect),
+                            // Purple: the original deep purple; Navy: the navy orbit tone.
                             with: .color(
-                                Color(
-                                    red: 78 / 255,
-                                    green: 43 / 255,
-                                    blue: 96 / 255
+                                ColorTheme.dynamicColor(
+                                    purple: UIColor(red: 78 / 255, green: 43 / 255, blue: 96 / 255, alpha: 1),
+                                    navy: UIColor(red: 0x33 / 255, green: 0x48 / 255, blue: 0x7A / 255, alpha: 1)
                                 ).opacity(0.4)
                             ),
                             lineWidth: 1

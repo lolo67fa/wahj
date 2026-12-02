@@ -14,15 +14,17 @@ struct AnimatedStar: View {
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    @State private var glowing = false
-
     var body: some View {
         // تطفو بنعومة مثل رائد فضاء: تنجرف شوي يمين ويسار وفوق وتحت وتميل بخفة،
         // وتبقى دايمًا في نفس المكان تقريبًا (وسط المدار).
+        // The float and the glow follow one clock (one 7 s glow breath, the same range as
+        // before), so they never fight each other or restart when the screen is redrawn.
         TimelineView(.animation(paused: reduceMotion)) { timeline in
             let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            // 0 … 1 … 0, eased like the previous easeInOut glow
+            let glow = reduceMotion ? 0 : 0.5 - 0.5 * cos(time * 2 * .pi / 7)
 
-            star
+            star(glow: glow)
                 .rotationEffect(.degrees(reduceMotion ? 0 : 4 * sin(time * 0.22 + 0.5)))
                 .offset(
                     x: reduceMotion ? 0 : size * 0.035 * sin(time * 0.25),
@@ -31,7 +33,7 @@ struct AnimatedStar: View {
         }
     }
 
-    private var star: some View {
+    private func star(glow: Double) -> some View {
         Image(imageName)
             .resizable()
             .scaledToFit()
@@ -41,7 +43,7 @@ struct AnimatedStar: View {
                     .fill(
                         RadialGradient(
                             colors: [
-                                Color.yellow.opacity(glowing ? 0.25 : 0.10),
+                                Color.yellow.opacity(0.10 + 0.15 * glow),
                                 Color.clear
                             ],
                             center: .center,
@@ -50,25 +52,12 @@ struct AnimatedStar: View {
                         )
                     )
                     .frame(width: size * 1.4, height: size * 1.4)
-                    .scaleEffect(glowing ? 1.08 : 0.95)
+                    .scaleEffect(0.95 + 0.13 * glow)
             }
             .shadow(
-                color: .yellow.opacity(glowing ? 0.45 : 0.15),
-                radius: glowing ? 20 : 8
+                color: .yellow.opacity(0.15 + 0.30 * glow),
+                radius: 8 + 12 * glow
             )
-            .scaleEffect(glowing ? 1.03 : 1)
-            .animation(
-                reduceMotion
-                ? nil
-                : .easeInOut(duration: 3.5)
-                    .repeatForever(autoreverses: true),
-                value: glowing
-            )
-            .onAppear {
-                glowing = !reduceMotion
-            }
-            .onChange(of: reduceMotion) { _, newValue in
-                glowing = !newValue
-            }
+            .scaleEffect(1 + 0.03 * glow)
     }
 }

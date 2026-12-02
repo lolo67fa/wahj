@@ -31,6 +31,7 @@ struct RootView: View {
             MissedHabitView(
                 habitName: habit.name,
                 canUseSaver: store.canUseSaver,
+                restoreDate: store.saverDate,
                 onUseSaver: { store.useSaver(habit) },
                 onRestart: { store.restart(habit) },
                 onClose: { store.skipMissed(habit) }
