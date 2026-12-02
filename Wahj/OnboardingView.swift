@@ -105,27 +105,31 @@ struct OnboardingView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(IntroColors.secondary)
 
-            Text("وش يريح عينك؟")
+            Text("اختار شكل وهج")
                 .font(.title.bold())
 
-            // لون وهج
-            Text("اختار لون وهج")
-                .font(.subheadline.weight(.semibold))
+            // لون وهج: شكلين لنفس وهج، بمعاينة كبيرة لكل واحد
+            Text("شكلين لنفس وهج: بنفسجي دافئ، أو كحلي هادئ مثل سماء الليل.")
+                .font(.subheadline)
                 .foregroundStyle(IntroColors.secondary)
-                .padding(.top, 28)
-            HStack(spacing: 14) {
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 16) {
                 ForEach(ColorTheme.allCases, id: \.self) { option in
-                    ColorThemeCard(option: option, isSelected: colorTheme == option) {
+                    ColorThemeCard(option: option, isSelected: colorTheme == option, previewHeight: 270) {
                         colorTheme = option
                     }
                 }
             }
+            .padding(.top, 22)
 
             // الفاتح والداكن يتغيّرون من الإعدادات (التطبيق يبدأ بالداكن)
             Text("تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت.")
                 .font(.footnote)
                 .foregroundStyle(IntroColors.secondary)
-                .padding(.top, 6)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+                .padding(.top, 14)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 24)
@@ -274,12 +278,7 @@ struct OnboardingView: View {
 
     private var footer: some View {
         VStack(spacing: 16) {
-            if !showNamePage {
-                Text("«حسب الجهاز» يتبدّل تلقائيًا مع إعدادات جوالك")
-                    .font(.caption)
-                    .foregroundStyle(IntroColors.secondary)
-                    .multilineTextAlignment(.center)
-            }
+            // (The device/light/dark note is gone: onboarding now only picks the color theme.)
 
             Button {
                 if showNamePage {

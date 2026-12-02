@@ -147,6 +147,7 @@
       }
     },
     "«حسب الجهاز» يتبدّل تلقائيًا مع إعدادات جوالك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -940,7 +941,18 @@
         }
       }
     },
+    "اختار شكل وهج" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose Wahj's look"
+          }
+        }
+      }
+    },
     "اختار لون وهج" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1753,6 +1765,36 @@
         }
       }
     },
+    "انحذف حسابك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account was deleted"
+          }
+        }
+      }
+    },
+    "انحذفت بيانات الأصدقاء، لكن ما قدرنا نحذف عاداتك. حاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Friends data was deleted, but we couldn't delete your habits. Please try again."
+          }
+        }
+      }
+    },
+    "انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data was deleted from this device and iCloud. To stop using Sign in with Apple for Wahj: Settings → your name → Sign in with Apple → Wahj → Stop Using."
+          }
+        }
+      }
+    },
     "انضممت للرحلة!" : {
       "localizations" : {
         "en" : {
@@ -2357,6 +2399,36 @@
         }
       }
     },
+    "حذف الحساب" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Account"
+          }
+        }
+      }
+    },
+    "حذف الحساب نهائيًا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Account Permanently"
+          }
+        }
+      }
+    },
+    "حذف الحساب نهائيًا؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your account permanently?"
+          }
+        }
+      }
+    },
     "حذف العادة؟" : {
       "localizations" : {
         "en" : {
@@ -2734,6 +2806,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thanks"
+          }
+        }
+      }
+    },
+    "شكلين لنفس وهج: بنفسجي دافئ، أو كحلي هادئ مثل سماء الليل." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two looks for the same Wahj: a warm purple, or a calm navy like the night sky."
           }
         }
       }
@@ -3397,6 +3479,16 @@
         }
       }
     },
+    "ما اكتمل الحذف" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion not completed"
+          }
+        }
+      }
+    },
     "ما تقدر تنجز عادات يوم ما جاء" : {
       "localizations" : {
         "en" : {
@@ -3434,6 +3526,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "No habits due on this day"
+          }
+        }
+      }
+    },
+    "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't delete your Friends data from iCloud. Check your connection and try again. None of your personal data was deleted."
           }
         }
       }
@@ -3950,6 +4052,7 @@
       }
     },
     "وش يريح عينك؟" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4019,6 +4122,26 @@
         }
       }
     },
+    "يحذف حسابك وبياناتك نهائيًا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently deletes your account and data"
+          }
+        }
+      }
+    },
+    "يرجّع يوم %@ لكل عاداتك، ويبقى الستريك." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restores %@ for all your habits, so your streak continues."
+          }
+        }
+      }
+    },
     "يظهر اسمك في الصفحة الرئيسية وعند أصدقائك في الرحلات المشتركة." : {
       "localizations" : {
         "en" : {
@@ -4079,56 +4202,6 @@
         }
       }
     },
-    "يوميًا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily"
-          }
-        }
-      }
-    },
-    "حذف الحساب" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Account"
-          }
-        }
-      }
-    },
-    "يحذف حسابك وبياناتك نهائيًا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permanently deletes your account and data"
-          }
-        }
-      }
-    },
-    "حذف الحساب نهائيًا؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete your account permanently?"
-          }
-        }
-      }
-    },
-    "حذف الحساب نهائيًا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Account Permanently"
-          }
-        }
-      }
-    },
     "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا." : {
       "localizations" : {
         "en" : {
@@ -4139,62 +4212,12 @@
         }
       }
     },
-    "ما اكتمل الحذف" : {
+    "يوميًا" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deletion not completed"
-          }
-        }
-      }
-    },
-    "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We couldn't delete your Friends data from iCloud. Check your connection and try again. None of your personal data was deleted."
-          }
-        }
-      }
-    },
-    "انحذفت بيانات الأصدقاء، لكن ما قدرنا نحذف عاداتك. حاول مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Friends data was deleted, but we couldn't delete your habits. Please try again."
-          }
-        }
-      }
-    },
-    "انحذف حسابك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your account was deleted"
-          }
-        }
-      }
-    },
-    "انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your data was deleted from this device and iCloud. To stop using Sign in with Apple for Wahj: Settings → your name → Sign in with Apple → Wahj → Stop Using."
-          }
-        }
-      }
-    },
-    "يرجّع يوم %@ لكل عاداتك، ويبقى الستريك." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restores %@ for all your habits, so your streak continues."
+            "value" : "Daily"
           }
         }
       }

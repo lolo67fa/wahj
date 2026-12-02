@@ -316,59 +316,105 @@ private struct PreviewPalette {
 struct ColorThemeCard: View {
     let option: ColorTheme
     let isSelected: Bool
+    // Tall in onboarding (a real choice), shorter inside Settings.
+    var previewHeight: CGFloat = 132
     let action: () -> Void
+
+    private var palette: PreviewPalette { PreviewPalette.dark(option) }
+    private var sky: Color { option == .navy ? Color(hex: "22355F") : Color(hex: "6E3F8A") }
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                HStack(spacing: 0) {
-                    swatch(PreviewPalette.light(option))
-                    swatch(PreviewPalette.dark(option))
-                }
-                .frame(height: 84)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(isSelected ? Theme.pink : Theme.border, lineWidth: isSelected ? 2.5 : 1)
-                )
-                .overlay(alignment: .topLeading) {
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title3)
-                            .foregroundStyle(Theme.onAccent, Theme.pink)
-                            .padding(6)
+            VStack(spacing: 10) {
+                ThemeScreenPreview(palette: palette, sky: sky)
+                    .frame(height: previewHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(isSelected ? palette.accent : Theme.border.opacity(0.7),
+                                    lineWidth: isSelected ? 2.5 : 1)
                     }
-                }
-                .scaleEffect(isSelected ? 1 : 0.96)
+                    // A small, quiet check in the corner of the chosen theme.
+                    .overlay(alignment: .topTrailing) {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(palette.screen)
+                                .frame(width: 24, height: 24)
+                                .background(palette.accent, in: Circle())
+                                .padding(10)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .shadow(color: isSelected ? palette.accent.opacity(0.28) : .clear, radius: 14, y: 6)
+                    .scaleEffect(isSelected ? 1 : 0.96)
 
-                Text(option.title)
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Theme.text)
-                Text(option.subtitle)
-                    .font(.caption2)
-                    .foregroundStyle(Theme.text.opacity(0.6))
+                VStack(spacing: 3) {
+                    Text(option.title)
+                        .font(.headline)
+                        .foregroundStyle(Theme.text)
+                    Text(option.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(Theme.text.opacity(0.6))
+                }
             }
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .animation(.snappy(duration: 0.25), value: isSelected)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(option.title)
         .accessibilityHint(option.subtitle)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
+}
 
-    // A tiny night sky in the theme's colors: a star and a card.
-    private func swatch(_ p: PreviewPalette) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: "star.fill")
-                .font(.caption)
-                .foregroundStyle(p.accent)
-            Capsule().fill(p.card).frame(height: 10)
-            Capsule().fill(p.line).frame(width: 30, height: 5)
-            Spacer(minLength: 0)
+// A miniature Wahj screen in a theme's own colors (background, header, sky card, habit rows
+// and the accent button), so each choice shows the whole look rather than a color swatch.
+private struct ThemeScreenPreview: View {
+    let palette: PreviewPalette
+    let sky: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            let unit = geo.size.height / 100
+            VStack(alignment: .leading, spacing: unit * 4) {
+                // Header: title line and a small round button
+                HStack {
+                    Capsule().fill(palette.line).frame(width: geo.size.width * 0.38, height: unit * 3.2)
+                    Spacer()
+                    Circle().fill(palette.card).frame(width: unit * 6, height: unit * 6)
+                }
+                .padding(.top, unit * 2)
+
+                // The large sky card
+                RoundedRectangle(cornerRadius: unit * 4, style: .continuous)
+                    .fill(sky)
+                    .frame(height: unit * 30)
+
+                // Two habit rows: the accent ring and the habit's line
+                ForEach(0..<2, id: \.self) { row in
+                    HStack(spacing: unit * 3) {
+                        Circle()
+                            .stroke(palette.accent, lineWidth: max(1.5, unit * 0.8))
+                            .frame(width: unit * 7, height: unit * 7)
+                        Capsule().fill(palette.line)
+                            .frame(width: geo.size.width * (row == 0 ? 0.42 : 0.3), height: unit * 2.4)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(unit * 2.5)
+                    .background(palette.card, in: RoundedRectangle(cornerRadius: unit * 3.5, style: .continuous))
+                }
+
+                Spacer(minLength: 0)
+
+                // The accent button
+                Capsule().fill(palette.accent).frame(height: unit * 8)
+            }
+            .padding(unit * 5)
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .background(palette.screen)
         }
-        .padding(8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(p.screen)
     }
 }
 

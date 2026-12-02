@@ -184,7 +184,8 @@ final class PersonalStore {
     // The last iCloud sync events (setup, import, export), for diagnostics and Settings.
     private(set) static var lastExport: (date: Date, succeeded: Bool)?
     private(set) static var lastImport: (date: Date, succeeded: Bool)?
-    private static let cloudLog = Logger(subsystem: "com.Lamis-AlJabli.wahj", category: "icloud-sync")
+    // Logger is thread-safe (Sendable), so the CloudKit event observer can use it from any thread.
+    nonisolated private static let cloudLog = Logger(subsystem: "com.Lamis-AlJabli.wahj", category: "icloud-sync")
     private static var eventObserver: NSObjectProtocol?
 
     // SwiftData syncs through NSPersistentCloudKitContainer, which reports each setup,
