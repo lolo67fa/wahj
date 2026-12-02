@@ -230,16 +230,18 @@ struct AddHabitView: View {
                             .font(.system(size: 22))
                             .foregroundStyle(pink)
                             .frame(width: 60, height: 56)
+                            // Selected: a soft tint of the theme's accent (mauve in Purple,
+                            // starlight blue in Navy) with a thin outline.
                             .background(
-                                selectedIcon == icon
-                                    ? Color(
-                                        red: 1,
-                                        green: 0.96,
-                                        blue: 0.83
-                                    )
-                                    : surface,
+                                selectedIcon == icon ? pink.opacity(0.22) : surface,
                                 in: RoundedRectangle(cornerRadius: 18)
                             )
+                            .overlay {
+                                if selectedIcon == icon {
+                                    RoundedRectangle(cornerRadius: 18)
+                                        .stroke(pink.opacity(0.55), lineWidth: 1.5)
+                                }
+                            }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(iconNames[icon] ?? String(localized: "أيقونة"))
@@ -363,7 +365,7 @@ struct AddHabitView: View {
 
                 Spacer()
 
-                Text("\(arabicNumber(dailyGoal)) مرة")
+                Text(timesText(dailyGoal))
                     .font(.system(size: 17, weight: .bold))
                     .monospacedDigit()
 
@@ -496,6 +498,15 @@ struct AddHabitView: View {
         formatter.numberStyle = .decimal
         formatter.usesGroupingSeparator = false
         return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
+    // Times per day. Arabic: مرة واحدة، مرتين، ثلاث مرات … عشر مرات، then ١١ مرة، ٢٠ مرة …
+    // (from 11 the noun is singular). English: 1 time, 2 times.
+    private func timesText(_ n: Int) -> String {
+        guard appUsesArabic else { return n == 1 ? "1 time" : "\(n) times" }
+        let words = [1: "مرة واحدة", 2: "مرتين", 3: "ثلاث مرات", 4: "أربع مرات", 5: "خمس مرات",
+                     6: "ست مرات", 7: "سبع مرات", 8: "ثماني مرات", 9: "تسع مرات", 10: "عشر مرات"]
+        return words[n] ?? "\(arabicNumber(n)) مرة"
     }
 
     private func saveHabit() {
