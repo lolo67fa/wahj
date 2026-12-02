@@ -36,6 +36,10 @@ struct AddHabitView: View {
     @State private var dailyGoal: Int
     @State private var duration: Int
     @State private var showTimePicker = false
+    // Tapping the duration opens a wheel (faster than many + / - taps).
+    @State private var showDurationPicker = false
+    @State private var pendingDuration = 21
+    private let durationRange = 1...365
     @State private var showSavedMessage = false
     @State private var errorMessage = ""
     @State private var showError = false
@@ -154,6 +158,9 @@ struct AddHabitView: View {
         .environment(\.layoutDirection, appLayoutDirection)
         .sheet(isPresented: $showTimePicker) {
             timePickerSheet
+        }
+        .sheet(isPresented: $showDurationPicker) {
+            durationPickerSheet
         }
         .toolbar(.hidden, for: .navigationBar)
         .alert("تم حفظ عادتك", isPresented: $showSavedMessage) {
@@ -405,7 +412,7 @@ struct AddHabitView: View {
 
             HStack {
                 Button {
-                    duration = min(duration + 1, 365)
+                    duration = min(duration + 1, durationRange.upperBound)
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .bold))
@@ -417,14 +424,29 @@ struct AddHabitView: View {
 
                 Spacer()
 
-                Text("\(arabicNumber(duration)) يوم")
-                    .font(.system(size: 17, weight: .bold))
-                    .monospacedDigit()
+                // Tap the number to pick it on a wheel
+                Button {
+                    pendingDuration = duration
+                    showDurationPicker = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(daysText(duration))
+                            .font(.system(size: 17, weight: .bold))
+                            .monospacedDigit()
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.textSecondary)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .accessibilityLabel(String(localized: "المدة: \(daysText(duration))"))
+                .accessibilityHint("اختيار المدة من قائمة")
 
                 Spacer()
 
                 Button {
-                    duration = max(1, duration - 1)
+                    duration = max(durationRange.lowerBound, duration - 1)
                 } label: {
                     Image(systemName: "minus")
                         .font(.system(size: 20, weight: .bold))
@@ -451,20 +473,66 @@ struct AddHabitView: View {
         }
     }
 
+    // The duration on a wheel, like the reminder time: every valid value (1–365 days).
+    private var durationPickerSheet: some View {
+        VStack(spacing: 12) {
+            Text("المدة")
+                .font(.system(size: 20, weight: .bold))
+                .padding(.top, 24)
+
+            Picker(String(localized: "المدة"), selection: $pendingDuration) {
+                ForEach(Array(durationRange), id: \.self) { days in
+                    Text(daysText(days)).tag(days)
+                }
+            }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .frame(maxWidth: .infinity)
+
+            Button {
+                duration = pendingDuration
+                showDurationPicker = false
+            } label: {
+                Text("تم")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(surface)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(pink, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 20)
+        }
+        .presentationDetents([.height(350)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(rowColor)
+        .environment(\.layoutDirection, appLayoutDirection)
+    }
+
+    // Days. Arabic: يوم واحد، يومين، ٣ أيام … ١٠ أيام، then ١١ يوم … English: 1 day, N days.
+    private func daysText(_ n: Int) -> String {
+        guard appUsesArabic else { return n == 1 ? "1 day" : "\(n) days" }
+        switch n {
+        case 1: return "يوم واحد"
+        case 2: return "يومين"
+        case 3...10: return "\(arabicNumber(n)) أيام"
+        default: return "\(arabicNumber(n)) يوم"
+        }
+    }
+
     private var timePickerSheet: some View {
         VStack(spacing: 12) {
             Text("وقت التذكير")
                 .font(.system(size: 20, weight: .bold))
                 .padding(.top, 24)
 
-            DatePicker(
-                String(localized: "وقت التذكير"),
-                selection: $reminderTime,
-                displayedComponents: .hourAndMinute
-            )
-            .datePickerStyle(.wheel)
-            .labelsHidden()
-            .frame(maxWidth: .infinity)
+            // Hours on the left and minutes on the right in both languages
+            // (Lamis/TimeWheelPicker.swift); digits and ص/م follow the app's language.
+            TimeWheelPicker(selection: $reminderTime)
+                .frame(maxWidth: .infinity)
+                .frame(height: 216)
+                .accessibilityLabel(String(localized: "وقت التذكير"))
 
             Button {
                 showTimePicker = false

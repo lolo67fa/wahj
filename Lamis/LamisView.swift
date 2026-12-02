@@ -70,8 +70,6 @@ struct LamisView: View {
                             }
                         }
                         .animation(.snappy, value: store.habits.map(\.todayCount))
-                        // Starred habits slide to the top.
-                        .animation(.snappy, value: store.habits.map(\.isFavorite))
                     }
                     .scrollIndicators(.hidden)
                 }
@@ -114,9 +112,14 @@ struct LamisView: View {
     private func card(for habit: Habit) -> some View {
         HabitCard(habit: habit,
                   onLog: { store.logOnce(habit) },
-                  onToggleFavorite: { store.toggleFavorite(habit) },
+                  // Starred habits slide to the top: animated only for this change.
+                  onToggleFavorite: { withAnimation(.snappy(duration: 0.35)) { store.toggleFavorite(habit) } },
                   onEdit: { editingHabit = habit },
                   onDelete: { deletingHabit = habit })
+            // The card and everything inside it (ring, star, ⋯ menu) move as one unit when the
+            // list reorders, and a starred card passes in front instead of overlapping.
+            .geometryGroup()
+            .zIndex(habit.isFavorite ? 1 : 0)
             // Tap a card to edit it; long-press for more options.
             .contentShape(RoundedRectangle(cornerRadius: 24))
             .onTapGesture { editingHabit = habit }

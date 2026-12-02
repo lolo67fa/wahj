@@ -4221,6 +4221,36 @@
           }
         }
       }
+    },
+    "المدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "المدة: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %@"
+          }
+        }
+      }
+    },
+    "اختيار المدة من قائمة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the duration from a list"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
