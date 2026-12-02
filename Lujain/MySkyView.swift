@@ -29,7 +29,8 @@ struct MySkyView: View {
     @GestureState private var drag: CGSize = .zero
     // Pinch zoom around the center of the sky (gentle range, springs back into range).
     @State private var zoom: CGFloat = 1
-    @GestureState private var pinch: CGFloat = 1
+    // The pinch's magnification and where the fingers are (relative to the sky's center).
+    @GestureState private var pinch: (scale: CGFloat, anchor: CGSize) = (1, .zero)
     @State private var bubble: SkyBubble?
     @State private var flashStar: Int?
     @State private var tapCount = 0
@@ -45,27 +46,42 @@ struct MySkyView: View {
     private var name: String { StarProgress.names[index] }
     private var animationsPaused: Bool { reduceMotion || !isVisible || scenePhase != .active }
 
-    // While dragging, the sky follows with a soft rubber-band past the edge (no hard stop);
-    // on release it springs back inside the range.
-    private var offset: CGSize {
-        CGSize(width: rubberBand(pan.width + drag.width), height: rubberBand(pan.height + drag.height))
+    // One camera for the whole sky: every constellation shares the same zoom and offset, so
+    // the sky moves as one space. The offset is in screen points (applied after the zoom), so
+    // dragging follows the finger 1:1, and a pinch zooms around the fingers.
+    private struct Camera {
+        var scale: CGFloat
+        var offset: CGSize
     }
 
-    private var zoomScale: CGFloat {
-        let raw = zoom * pinch
-        // Soft resistance outside the range while pinching.
-        if raw < zoomRange.lowerBound { return zoomRange.lowerBound - (zoomRange.lowerBound - raw) * 0.3 }
-        if raw > zoomRange.upperBound { return zoomRange.upperBound + (raw - zoomRange.upperBound) * 0.3 }
-        return raw
+    private func camera(in size: CGSize) -> Camera {
+        let raw = zoom * pinch.scale
+        let scale = softClamp(raw, zoomRange)
+        // Keep the point under the fingers still while pinching.
+        let m = scale / zoom
+        let x = pan.width * m + pinch.anchor.width * (1 - m) + drag.width
+        let y = pan.height * m + pinch.anchor.height * (1 - m) + drag.height
+        let limit = panLimit(scale: scale, size: size)
+        return Camera(scale: scale,
+                      offset: CGSize(width: softClamp(x, -limit.width...limit.width),
+                                     height: softClamp(y, -limit.height...limit.height)))
     }
 
-    private var isMoved: Bool { offset != .zero || abs(zoomScale - 1) > 0.01 }
+    // How far the sky can move: a little at 1x, up to the zoomed edges when zoomed in.
+    private func panLimit(scale: CGFloat, size: CGSize) -> CGSize {
+        CGSize(width: maxPan + size.width / 2 * (scale - 1),
+               height: maxPan + size.height / 2 * (scale - 1))
+    }
 
-    private func rubberBand(_ value: CGFloat) -> CGFloat {
-        let limit = maxPan
-        if abs(value) <= limit { return value }
-        let over = abs(value) - limit
-        return (limit + over * 0.3) * (value < 0 ? -1 : 1)
+    private var isMoved: Bool {
+        pan != .zero || abs(zoom - 1) > 0.01 || drag != .zero || pinch.scale != 1
+    }
+
+    // Soft resistance past the range while the gesture is active (springs back on release).
+    private func softClamp(_ value: CGFloat, _ range: ClosedRange<CGFloat>) -> CGFloat {
+        if value < range.lowerBound { return range.lowerBound - (range.lowerBound - value) * 0.3 }
+        if value > range.upperBound { return range.upperBound + (value - range.upperBound) * 0.3 }
+        return value
     }
 
     var body: some View {
@@ -205,39 +221,41 @@ struct MySkyView: View {
             let size = geo.size
             let mainSize = CGSize(width: min(size.width * 0.82, 320), height: min(size.height * 0.55, 260))
 
+            let cam = camera(in: size)
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+
             ZStack {
                 // نجوم بعيدة تتحرك بهدوء (تتوقف لما الصفحة مخفية أو مع Reduce Motion)
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: animationsPaused)) { context in
                     DistantStars(time: context.date.timeIntervalSinceReferenceDate,
                                  moving: !animationsPaused,
                                  shootingStars: displayedPoints >= 75 && !reduceMotion)
-                        // Far away: moves and zooms less (depth).
-                        .scaleEffect(1 + (zoomScale - 1) * 0.3)
-                        .offset(x: offset.width * 0.3, y: offset.height * 0.3)
+                        // Far behind: follows the camera at half speed (depth).
+                        .scaleEffect(1 + (cam.scale - 1) * 0.5)
+                        .offset(x: cam.offset.width * 0.5, y: cam.offset.height * 0.5)
                 }
                 .accessibilityHidden(true)
 
-                // المجموعات المكتملة والمقفلة في خلفية السماء (أصغر)
+                // كل المجموعات طبقة وحدة: تتحرك وتتكبّر سوا
                 ZStack {
+                    // المجموعات المكتملة والمقفلة في خلفية السماء (أصغر)
                     ForEach(backgroundSlots(in: size), id: \.index) { slot in
                         backgroundConstellation(slot)
-                            .offset(x: offset.width * 0.6, y: offset.height * 0.6)
                     }
 
                     // المجموعة المختارة: الأبرز في الوسط
                     mainConstellation(size: mainSize, skySize: size)
-                        .position(x: size.width / 2, y: size.height / 2)
-                        .offset(offset)
+                        .position(center)
                         .id(index)
                         .transition(.opacity.combined(with: .scale(scale: 0.92)))
                 }
-                // Zoom around the center, so the constellations stay anchored.
-                .scaleEffect(zoomScale, anchor: .center)
+                .scaleEffect(cam.scale, anchor: .center)
+                .offset(cam.offset)
 
                 if let bubble {
-                    // The star's point, scaled around the center like the zoomed sky.
-                    let x = size.width / 2 + (bubble.point.x - size.width / 2) * zoomScale
-                    let y = size.height / 2 + (bubble.point.y - size.height / 2) * zoomScale
+                    // The star's point through the same camera.
+                    let x = center.x + (bubble.point.x - center.x) * cam.scale + cam.offset.width
+                    let y = center.y + (bubble.point.y - center.y) * cam.scale + cam.offset.height
                     bubbleView(bubble)
                         .position(x: min(max(x, 110), size.width - 110),
                                   y: max(y - 44, 30))
@@ -246,36 +264,60 @@ struct MySkyView: View {
             }
             // إحداثيات السماء ثابتة (لا تنعكس مع العربية)؛ النصوص داخلها تبقى RTL.
             .environment(\.layoutDirection, .leftToRight)
+            // Soft edges instead of a hard cut, so the sky blends into the background.
+            .mask {
+                LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.06),
+                                       .init(color: .black, location: 0.94), .init(color: .clear, location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .mask {
+                        LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.05),
+                                               .init(color: .black, location: 0.95), .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+            }
             .contentShape(Rectangle())
             .gesture(
                 SimultaneousGesture(
                     DragGesture(minimumDistance: 8)
                         .updating($drag) { value, state, _ in state = value.translation }
                         .onEnded { value in
-                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
-                                pan = CGSize(width: clamp(pan.width + value.translation.width),
-                                             height: clamp(pan.height + value.translation.height))
+                            let limit = panLimit(scale: zoom, size: size)
+                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.15)) {
+                                pan = CGSize(width: min(max(pan.width + value.translation.width, -limit.width), limit.width),
+                                             height: min(max(pan.height + value.translation.height, -limit.height), limit.height))
                             }
                         },
                     MagnifyGesture()
-                        .updating($pinch) { value, state, _ in state = value.magnification }
+                        .updating($pinch) { value, state, _ in
+                            state = (value.magnification,
+                                     CGSize(width: (value.startAnchor.x - 0.5) * size.width,
+                                            height: (value.startAnchor.y - 0.5) * size.height))
+                        }
                         .onChanged { _ in if bubble != nil { bubble = nil } }
                         .onEnded { value in
-                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
-                                zoom = min(max(zoom * value.magnification, zoomRange.lowerBound), zoomRange.upperBound)
+                            // Commit the zoom around the fingers, then settle inside the limits.
+                            let anchor = CGSize(width: (value.startAnchor.x - 0.5) * size.width,
+                                                height: (value.startAnchor.y - 0.5) * size.height)
+                            let newZoom = min(max(zoom * value.magnification, zoomRange.lowerBound), zoomRange.upperBound)
+                            let m = newZoom / zoom
+                            let limit = panLimit(scale: newZoom, size: size)
+                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.15)) {
+                                zoom = newZoom
+                                pan = CGSize(
+                                    width: min(max(pan.width * m + anchor.width * (1 - m), -limit.width), limit.width),
+                                    height: min(max(pan.height * m + anchor.height * (1 - m), -limit.height), limit.height))
                             }
                         }
                 )
             )
         }
-        .clipped()
     }
 
     private func mainConstellation(size: CGSize, skySize: CGSize) -> some View {
         let progress = displayedPoints / Double(HabitProgress.pointsPerConstellation)
         // Where the main constellation's frame sits inside the sky (for the info bubble).
-        let origin = CGPoint(x: (skySize.width - size.width) / 2 + offset.width,
-                             y: (skySize.height - size.height) / 2 + offset.height)
+        let origin = CGPoint(x: (skySize.width - size.width) / 2,
+                             y: (skySize.height - size.height) / 2)
 
         return ZStack {
             // ٢٥ نقطة: توهج إضافي دائم خلف المجموعة
@@ -507,7 +549,6 @@ struct MySkyView: View {
         nonmutating set { celebratedRaw = newValue.sorted().map(String.init).joined(separator: ",") }
     }
 
-    private func clamp(_ value: CGFloat) -> CGFloat { min(max(value, -maxPan), maxPan) }
 
     // The info bubble fades by itself, so a later tap never fights with it.
     private func hideBubbleLater() {

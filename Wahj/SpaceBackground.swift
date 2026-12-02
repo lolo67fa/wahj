@@ -32,12 +32,18 @@ struct SpaceBackground: View {
                         CGRect(x: -163, y: 652, width: 346, height: 346)
                     ]
 
+                    // One scale for both directions keeps them round on every iPhone, and
+                    // each stays anchored to its own corner (top-right / bottom-left), so
+                    // the same part of the orbit shows on every screen size.
+                    let scale = min(sx, sy)
                     for circle in circles {
+                        let topRight = circle.minY < 0
+                        let width = circle.width * scale
                         let rect = CGRect(
-                            x: circle.minX * sx,
-                            y: circle.minY * sy,
-                            width: circle.width * sx,
-                            height: circle.height * sy
+                            x: topRight ? geometry.size.width - (402 - circle.minX) * scale : circle.minX * scale,
+                            y: topRight ? circle.minY * scale : geometry.size.height - (874 - circle.minY) * scale,
+                            width: width,
+                            height: width
                         )
 
                         context.stroke(
