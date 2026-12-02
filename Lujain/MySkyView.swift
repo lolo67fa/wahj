@@ -27,6 +27,9 @@ struct MySkyView: View {
     @State private var isVisible = false
     @State private var pan: CGSize = .zero
     @GestureState private var drag: CGSize = .zero
+    // Pinch zoom around the center of the sky (gentle range, springs back into range).
+    @State private var zoom: CGFloat = 1
+    @GestureState private var pinch: CGFloat = 1
     @State private var bubble: SkyBubble?
     @State private var flashStar: Int?
     @State private var tapCount = 0
@@ -34,6 +37,7 @@ struct MySkyView: View {
     @State private var isChoosingStar = false
 
     private let maxPan: CGFloat = 70
+    private let zoomRange: ClosedRange<CGFloat> = 1...1.8
 
     private var index: Int { min(max(selectedStar, 0), HabitProgress.constellationCount - 1) }
     private var points: Int { store.constellationPoints(index) }
@@ -41,8 +45,27 @@ struct MySkyView: View {
     private var name: String { StarProgress.names[index] }
     private var animationsPaused: Bool { reduceMotion || !isVisible || scenePhase != .active }
 
+    // While dragging, the sky follows with a soft rubber-band past the edge (no hard stop);
+    // on release it springs back inside the range.
     private var offset: CGSize {
-        CGSize(width: clamp(pan.width + drag.width), height: clamp(pan.height + drag.height))
+        CGSize(width: rubberBand(pan.width + drag.width), height: rubberBand(pan.height + drag.height))
+    }
+
+    private var zoomScale: CGFloat {
+        let raw = zoom * pinch
+        // Soft resistance outside the range while pinching.
+        if raw < zoomRange.lowerBound { return zoomRange.lowerBound - (zoomRange.lowerBound - raw) * 0.3 }
+        if raw > zoomRange.upperBound { return zoomRange.upperBound + (raw - zoomRange.upperBound) * 0.3 }
+        return raw
+    }
+
+    private var isMoved: Bool { offset != .zero || abs(zoomScale - 1) > 0.01 }
+
+    private func rubberBand(_ value: CGFloat) -> CGFloat {
+        let limit = maxPan
+        if abs(value) <= limit { return value }
+        let over = abs(value) - limit
+        return (limit + over * 0.3) * (value < 0 ? -1 : 1)
     }
 
     var body: some View {
@@ -98,7 +121,11 @@ struct MySkyView: View {
         .onChange(of: points) { _, _ in reveal(animated: true) }
         .onChange(of: selectedStar) { _, _ in
             bubble = nil
-            pan = .zero
+            // Back to the center smoothly; the new constellation fades and scales in.
+            withAnimation(reduceMotion ? nil : .spring(duration: 0.55, bounce: 0.15)) {
+                pan = .zero
+                zoom = 1
+            }
             reveal(animated: false)
         }
         .sheet(isPresented: $isChoosingStar) {
@@ -125,9 +152,9 @@ struct MySkyView: View {
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(AppTheme.text)
             Spacer()
-            if offset != .zero {
+            if isMoved {
                 Button {
-                    withAnimation(reduceMotion ? nil : .spring(duration: 0.5)) { pan = .zero }
+                    withAnimation(reduceMotion ? nil : .spring(duration: 0.5)) { pan = .zero; zoom = 1 }
                 } label: {
                     Image(systemName: "scope")
                         .font(.system(size: 17, weight: .semibold))
@@ -184,25 +211,36 @@ struct MySkyView: View {
                     DistantStars(time: context.date.timeIntervalSinceReferenceDate,
                                  moving: !animationsPaused,
                                  shootingStars: displayedPoints >= 75 && !reduceMotion)
+                        // Far away: moves and zooms less (depth).
+                        .scaleEffect(1 + (zoomScale - 1) * 0.3)
                         .offset(x: offset.width * 0.3, y: offset.height * 0.3)
                 }
                 .accessibilityHidden(true)
 
                 // المجموعات المكتملة والمقفلة في خلفية السماء (أصغر)
-                ForEach(backgroundSlots(in: size), id: \.index) { slot in
-                    backgroundConstellation(slot)
-                        .offset(x: offset.width * 0.6, y: offset.height * 0.6)
-                }
+                ZStack {
+                    ForEach(backgroundSlots(in: size), id: \.index) { slot in
+                        backgroundConstellation(slot)
+                            .offset(x: offset.width * 0.6, y: offset.height * 0.6)
+                    }
 
-                // المجموعة المختارة: الأبرز في الوسط
-                mainConstellation(size: mainSize, skySize: size)
-                    .position(x: size.width / 2, y: size.height / 2)
-                    .offset(offset)
+                    // المجموعة المختارة: الأبرز في الوسط
+                    mainConstellation(size: mainSize, skySize: size)
+                        .position(x: size.width / 2, y: size.height / 2)
+                        .offset(offset)
+                        .id(index)
+                        .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                }
+                // Zoom around the center, so the constellations stay anchored.
+                .scaleEffect(zoomScale, anchor: .center)
 
                 if let bubble {
+                    // The star's point, scaled around the center like the zoomed sky.
+                    let x = size.width / 2 + (bubble.point.x - size.width / 2) * zoomScale
+                    let y = size.height / 2 + (bubble.point.y - size.height / 2) * zoomScale
                     bubbleView(bubble)
-                        .position(x: min(max(bubble.point.x, 110), size.width - 110),
-                                  y: max(bubble.point.y - 44, 30))
+                        .position(x: min(max(x, 110), size.width - 110),
+                                  y: max(y - 44, 30))
                         .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 }
             }
@@ -210,12 +248,24 @@ struct MySkyView: View {
             .environment(\.layoutDirection, .leftToRight)
             .contentShape(Rectangle())
             .gesture(
-                DragGesture(minimumDistance: 8)
-                    .updating($drag) { value, state, _ in state = value.translation }
-                    .onEnded { value in
-                        pan = CGSize(width: clamp(pan.width + value.translation.width),
-                                     height: clamp(pan.height + value.translation.height))
-                    }
+                SimultaneousGesture(
+                    DragGesture(minimumDistance: 8)
+                        .updating($drag) { value, state, _ in state = value.translation }
+                        .onEnded { value in
+                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
+                                pan = CGSize(width: clamp(pan.width + value.translation.width),
+                                             height: clamp(pan.height + value.translation.height))
+                            }
+                        },
+                    MagnifyGesture()
+                        .updating($pinch) { value, state, _ in state = value.magnification }
+                        .onChanged { _ in if bubble != nil { bubble = nil } }
+                        .onEnded { value in
+                            withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
+                                zoom = min(max(zoom * value.magnification, zoomRange.lowerBound), zoomRange.upperBound)
+                            }
+                        }
+                )
             )
         }
         .clipped()
