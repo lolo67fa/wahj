@@ -18,6 +18,8 @@ struct ContentView: View {
     // The Wahj session on this device (set by signing in, cleared by signing out in Settings).
     @AppStorage(AppIdentity.appleUserKey, store: .standard) private var appleUserID = ""
     @AppStorage(AppIdentity.withoutAccountKey, store: .standard) private var withoutAccount = false
+    // Set right after the account was deleted (Lamis/AccountDeletion.swift): confirm it once.
+    @AppStorage(AccountDeletion.justDeletedKey, store: .standard) private var accountJustDeleted = false
     @Environment(HabitStore.self) private var habitStore
     @Environment(JourneyService.self) private var journeyService
 
@@ -148,6 +150,11 @@ struct ContentView: View {
                     .padding(.top, 8)
                 Spacer()
             }
+        }
+        .alert("انحذف حسابك", isPresented: $accountJustDeleted) {
+            Button("تمام", role: .cancel) {}
+        } message: {
+            Text("انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام.")
         }
         .alert("ما قدرنا ندخّلك", isPresented: Binding(
             get: { appleError != nil },

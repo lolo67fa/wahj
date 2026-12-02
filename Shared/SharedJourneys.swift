@@ -896,6 +896,43 @@ final class JourneyService {
         publish()
     }
 
+    // MARK: Account deletion
+
+    // Removes everything this user put in iCloud for Friends: their own journey zones
+    // (progress, invites, encouragement; the read-only shares end with them), the public
+    // invite and directory records they created, and their access to friends' journeys.
+    // Other members' own zones and data are never touched.
+    func deleteMyFriendsData() async throws {
+        guard let me = accountID else { return }
+        let ownZones = try await privateDB.allRecordZones()
+            .filter { JourneyRecords.journeyID(fromZone: $0.zoneID.zoneName) != nil }
+        var publicIDs: [CKRecord.ID] = []
+        for zone in ownZones {
+            guard let journeyId = JourneyRecords.journeyID(fromZone: zone.zoneID.zoneName) else { continue }
+            let content = parse((try? await records(in: zone.zoneID, of: privateDB)) ?? [], owner: me)
+            publicIDs += content.invites.map { JourneyRecords.publicInviteID($0.code) }
+            publicIDs += ((try? await links(of: journeyId)) ?? []).filter { isMe($0.creatorUserRecordID) }.map(\.recordID)
+        }
+        if !publicIDs.isEmpty {
+            _ = try await publicDB.modifyRecords(saving: [], deleting: publicIDs)
+        }
+        if !ownZones.isEmpty {
+            _ = try await privateDB.modifyRecordZones(saving: [], deleting: ownZones.map(\.zoneID))
+        }
+        // For a participant, deleting a shared zone only removes their access.
+        let joined = try await sharedDB.allRecordZones()
+            .filter { JourneyRecords.journeyID(fromZone: $0.zoneID.zoneName) != nil }
+        if !joined.isEmpty {
+            _ = try await sharedDB.modifyRecordZones(saving: [], deleting: joined.map(\.zoneID))
+        }
+        _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: ["wahj-friends-changes"])
+        for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions."] {
+            UserDefaults.standard.removeObject(forKey: key + me)
+        }
+        journeyTrace("account deletion: \(ownZones.count) own zones, \(joined.count) joined, \(publicIDs.count) public records")
+        stopListening()
+    }
+
     // MARK: Encouragement
 
     func hasCheered(_ memberID: String, in journeyId: String) -> Bool {

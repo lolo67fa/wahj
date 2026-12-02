@@ -531,6 +531,22 @@ final class PersonalStore {
         return last
     }
 
+    // MARK: Account deletion
+
+    // Permanently deletes every record of this owner. Each object is deleted one by one
+    // (not a batch delete) so the deletions also reach the user's iCloud.
+    func deleteAllData() -> Bool {
+        let owner = self.owner
+        fetch(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredCompletion>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredTap>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredForgivenDay>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredSaverUse>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredMigration>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        fetch(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        return commit()
+    }
+
     private func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) -> [T] {
         (try? context.fetch(descriptor)) ?? []
     }

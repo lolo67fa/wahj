@@ -68,14 +68,17 @@ struct WahjApp: App {
                 ContentView()
                     .environment(\.locale, language.locale)
                     .environment(\.layoutDirection, language.layoutDirection)
-                    .id(language)
+                    // Purple / Navy too: some views (backgrounds drawn with shapes or Canvas)
+                    // don't always re-read colors in place, which left Purple lines in Navy.
+                    // Redrawing every screen with a soft cross-fade is reliable; the open tab
+                    // and Settings are kept (SceneStorage) and the user's data isn't touched.
+                    .id("\(language.rawValue)-\(colorTheme.rawValue)")
                     .transition(.opacity)
             }
             .animation(.easeInOut(duration: 0.3), value: language)
-            // Purple / Navy: every color follows this trait and re-resolves in place, like
-            // Light/Dark (Lamis/ColorThemeTrait.swift), so nothing is rebuilt.
-            .environment(\.wahjColorTheme, colorTheme)
             .animation(.easeInOut(duration: 0.35), value: colorTheme)
+            // The theme trait (Lamis/ColorThemeTrait.swift) for views that resolve colors in place.
+            .environment(\.wahjColorTheme, colorTheme)
                 .environment(habitStore)
                 .environment(journeyService)
                 .environment(inviteInbox)

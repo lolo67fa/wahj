@@ -4088,6 +4088,106 @@
           }
         }
       }
+    },
+    "حذف الحساب" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Account"
+          }
+        }
+      }
+    },
+    "يحذف حسابك وبياناتك نهائيًا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently deletes your account and data"
+          }
+        }
+      }
+    },
+    "حذف الحساب نهائيًا؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your account permanently?"
+          }
+        }
+      }
+    },
+    "حذف الحساب نهائيًا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Account Permanently"
+          }
+        }
+      }
+    },
+    "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently deleted from this device and iCloud: your habits, completions, points, stars and settings, your journeys with friends, your invites and encouragement, and you leave your friends' journeys. None of your friends' own data is deleted. This can't be undone."
+          }
+        }
+      }
+    },
+    "ما اكتمل الحذف" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletion not completed"
+          }
+        }
+      }
+    },
+    "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't delete your Friends data from iCloud. Check your connection and try again. None of your personal data was deleted."
+          }
+        }
+      }
+    },
+    "انحذفت بيانات الأصدقاء، لكن ما قدرنا نحذف عاداتك. حاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Friends data was deleted, but we couldn't delete your habits. Please try again."
+          }
+        }
+      }
+    },
+    "انحذف حسابك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account was deleted"
+          }
+        }
+      }
+    },
+    "انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data was deleted from this device and iCloud. To stop using Sign in with Apple for Wahj: Settings → your name → Sign in with Apple → Wahj → Stop Using."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

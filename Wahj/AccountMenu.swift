@@ -37,6 +37,12 @@ struct AccountSection: View {
 
     @State private var iCloudConnected = true
     @State private var isConfirmingSignOut = false
+    // Permanent account deletion (Lamis/AccountDeletion.swift), separate from signing out.
+    @Environment(HabitStore.self) private var store
+    @Environment(JourneyService.self) private var journeys
+    @State private var isConfirmingDelete = false
+    @State private var isDeleting = false
+    @State private var deleteError: String?
     private var signedInWithApple: Bool { AppIdentity.isSignedInWithApple }
     // Changing the name: only the name changes; the account and its progress stay the same.
     @State private var isEditingName = false
@@ -102,8 +108,43 @@ struct AccountSection: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
+
+            Divider().overlay(Theme.border)
+
+            // حذف الحساب نهائيًا (منفصل عن تسجيل الخروج)
+            Button { isConfirmingDelete = true } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "trash")
+                        .foregroundStyle(AppTheme.error)
+                        .frame(width: 32, height: 32)
+                        .background(AppTheme.error.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                    Text("حذف الحساب")
+                        .foregroundStyle(AppTheme.error)
+                    Spacer()
+                    if isDeleting { ProgressView() }
+                }
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isDeleting || store.accountID == nil)
+            .accessibilityHint("يحذف حسابك وبياناتك نهائيًا")
         }
         .task { iCloudConnected = await AppIdentity.iCloudRecordName() != nil }
+        .confirmationDialog("حذف الحساب نهائيًا؟", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("حذف الحساب نهائيًا", role: .destructive, action: deleteAccount)
+            Button("إلغاء", role: .cancel) {}
+        } message: {
+            Text("ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا.")
+        }
+        .alert("ما اكتمل الحذف", isPresented: Binding(
+            get: { deleteError != nil },
+            set: { if !$0 { deleteError = nil } }
+        )) {
+            Button("تمام", role: .cancel) {}
+        } message: {
+            Text(deleteError ?? "")
+        }
         .confirmationDialog("تسجيل الخروج من وهج؟", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
             Button("تسجيل الخروج", role: .destructive) { AppIdentity.signOut() }
             Button("إلغاء", role: .cancel) {}
@@ -118,6 +159,21 @@ struct AccountSection: View {
             Button("إلغاء", role: .cancel) {}
         } message: {
             Text("يظهر اسمك في الصفحة الرئيسية وعند أصدقائك في الرحلات المشتركة.")
+        }
+    }
+
+    private func deleteAccount() {
+        guard let owner = store.accountID else { return }
+        isDeleting = true
+        Task {
+            defer { isDeleting = false }
+            do {
+                try await AccountDeletion.deleteAccount(owner: owner, journeys: journeys)
+                // Signed out: the welcome screen explains nothing is left; Sign in with Apple
+                // can be removed in iPhone Settings > Apple ID > Sign in with Apple.
+            } catch {
+                deleteError = error.localizedDescription
+            }
         }
     }
 
