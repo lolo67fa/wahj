@@ -34,7 +34,7 @@ Wahj has two independent versions in this one GitHub repository:
 - Clearly report completed work, tests, commits and pending items. Never call something
   verified if it was only implemented or tested on one simulator.
 - Do only what was asked; don't change teammates' work unless it is required, and say so.
-- Commits are authored only as Lamis: `xtvkyx <ljabli@icloud.com>` (set in this repository's
+- Commits are authored only as Lamis: `Lamisfaljabli <ljabli@icloud.com>` (set in this repository's
   git config). Never add an AI as author, co-author or contributor.
 
 ## Files and ownership
@@ -52,7 +52,7 @@ stays theirs, even when it needs updating.
    onboarding), `Shared/SharedJourneys.swift`, `Shared/AppTheme.swift`,
    `Shared/HabitProgress.swift`, `Shared/NujaimaNotifications.swift`; Lujain — `Lujain/`;
    Mays — `Mays/`; Zaha — `Zaha/`; Lamis — `Lamis/`, `Shared/Theme.swift`.
-4. Commits: authored as Lamis (`xtvkyx <ljabli@icloud.com>`), describing accurately what changed
+4. Commits: authored as Lamis (`Lamisfaljabli <ljabli@icloud.com>`), describing accurately what changed
    and in whose files. Never overwrite, reassign or misrepresent anyone's existing work.
 5. Don't reorganize existing files unnecessarily; keep the project structure and Xcode
    references intact. Project-wide files stay where the tools need them (`AGENTS.md`,
